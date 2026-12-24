@@ -173,7 +173,7 @@ SESSION_CONFIG_DEFAULTS = dict(
 
 PARTICIPANT_FIELDS = []
 SESSION_FIELDS = []
-DEBUG = True
+DEBUG = environ.get('OTREE_PRODUCTION') in {None, '', '0'}
 
 # ISO-639 code
 # for example: de, fr, ja, ko, zh-hans
