@@ -78,7 +78,9 @@ jobs:
           cd /opt/dasw_otree_apps
           git fetch origin main
           git reset --hard origin/main
-          .venv/bin/pip install -r requirements.txt
-          sudo /usr/bin/systemctl restart dasw-otree
+          docker compose up -d --build
+          docker compose ps
+          sleep 5
+          curl -fsS -o /dev/null http://127.0.0.1:8000
 
           echo "DASW oTree Apps deployment completed."
