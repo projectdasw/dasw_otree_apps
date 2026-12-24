@@ -22,28 +22,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Prepare Python environment
+      - name: Build Docker image for tests
         shell: bash
         run: |
           set -e
-          python3.12 -m venv .venv-ci
-          .venv-ci/bin/python -m pip install --upgrade pip
-          .venv-ci/bin/pip install -r requirements.txt
+          docker build -t dasw-otree-ci:latest .
 
       - name: Check Python syntax
         shell: bash
         run: |
           set -e
-          .venv-ci/bin/python -m compileall -q \
-            -x '(^|/)(\.git|\.venv-ci)(/|$)' .
-
+          docker run --rm dasw-otree-ci:latest \
+            python -m compileall -q -x '(^|/)(\.git|\.venv|\.venv-ci)(/|$)' .
           echo "Python syntax check passed."
 
       - name: Validate oTree settings
         shell: bash
         run: |
           set -e
-          .venv-ci/bin/python - <<'PY'
+          docker run --rm dasw-otree-ci:latest python - <<'PY'
           import settings
           configs = settings.SESSION_CONFIGS
           assert isinstance(configs, list), \
