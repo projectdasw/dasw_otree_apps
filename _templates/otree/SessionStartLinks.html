@@ -1,0 +1,286 @@
+{% extends "otree/Session.html" %}
+
+{% block content %}
+  {{ super() }}
+
+  {% if use_browser_bots %}
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="alert">
+      <i class="fa-solid fa-robot fs-5"></i>
+      <div>
+        Links will play automatically with browser bots (because the session config has <code>use_browser_bots=True</code>).
+      </div>
+    </div>
+  {% endif %}
+
+  {% if is_defined('room') %}
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="alert">
+      <i class="fa-solid fa-door-open fs-5"></i>
+      <div>
+        This session is taking place in the room
+        <a class="fw-bold text-decoration-underline" href="{% url 'RoomWithoutSession' room.name %}">{{ room.display_name }}</a>.
+      </div>
+    </div>
+
+    <div class="link-section-card mb-4">
+      <div class="link-section-head">
+        <div class="link-section-icon"><i class="fa-solid fa-users"></i></div>
+        <div>
+          <h5 class="link-section-title">Room Participant Links</h5>
+          <p class="link-section-subtitle">Share these persistent room URLs with participants.</p>
+        </div>
+      </div>
+      {% include "otree/includes/RoomParticipantLinks.html" %}
+    </div>
+
+    {% if not room.has_participant_labels %}
+      <div class="link-section-card">
+        <div class="link-section-head">
+          <div class="link-section-icon"><i class="fa-solid fa-key"></i></div>
+          <div>
+            <h5 class="link-section-title">Single-use links</h5>
+            <p class="link-section-subtitle">Use these if you need to open or re-open a specific participant's link for this session only.</p>
+          </div>
+        </div>
+        <details class="mt-2">
+          <summary class="btn btn-outline-secondary btn-sm">Show / Hide single-use links</summary>
+          <div class="table-responsive mt-3">
+            <table class="table table-hover align-middle mb-0">
+              <tbody>
+                {% for participant_url in participant_urls %}
+                  <tr>
+                    <td style="width: 72px;">
+                      <span class="participant-badge">P{{ forloop.counter }}</span>
+                    </td>
+                    <td>
+                      <a href="{{ participant_url }}" class="participant-link font-monospace small" target="_blank">{{ participant_url }}</a>
+                    </td>
+                    <td class="text-end" style="width: 170px;">
+                      <button type="button" class="btn btn-outline-secondary btn-sm btn-copy-url" data-copy-url="{{ participant_url }}">
+                        <i class="fa-regular fa-copy me-1"></i><span>Copy</span>
+                      </button>
+                      <a href="{{ participant_url }}" target="_blank" class="btn btn-primary btn-sm ms-1">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    {% endif %}
+
+  {% elif session.is_demo %}
+
+    <div class="demo-links-callout mb-4">
+      <i class="fa-solid fa-circle-info"></i>
+      <div>
+        Below are <strong>temporary links</strong> for testing and demonstration.
+        To launch a real study, create persistent links by setting up a
+        <a href="{% url 'Rooms' %}">room</a>, or create a session through the
+        <a href="{% url 'Sessions' %}">sessions page</a>.
+      </div>
+    </div>
+
+    <!-- Combined Views -->
+    <div class="mb-4">
+      <h5 class="section-heading-sm mb-3">
+        <i class="fa-solid fa-table-columns me-1 text-muted"></i> Combined Views
+      </h5>
+      <div class="row row-cols-1 row-cols-md-2 g-3">
+        <div class="col">
+          <div class="view-option-card">
+            <div class="view-option-icon"><i class="fa-solid fa-columns"></i></div>
+            <div class="flex-grow-1">
+              <h6 class="view-option-title">Split-screen view</h6>
+              <p class="view-option-desc">View participant screen alongside the admin monitor side-by-side.</p>
+            </div>
+            <div>
+              {% if splitscreen_mode_on %}
+                <a target="_blank" href="{% url 'SessionSplitScreen' session.code %}" class="btn btn-primary btn-sm px-3">
+                  <i class="fa-solid fa-play me-1"></i>Launch
+                </a>
+              {% else %}
+                <span class="badge bg-light text-muted border" title="Only available for {{ SPLITSCREEN_UPPER_LIMIT }} participants or less">
+                  <i class="fa-regular fa-circle-question me-1"></i>Not available
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="view-option-card">
+            <div class="view-option-icon"><i class="fa-solid fa-grip"></i></div>
+            <div class="flex-grow-1">
+              <h6 class="view-option-title">Grid view</h6>
+              <p class="view-option-desc">Preview multiple participant browser frames in a single grid layout.</p>
+            </div>
+            <div>
+              {% if grid_mode_on %}
+                <a target="_blank" href="{% url 'SessionDemoGridView' session.code %}" class="btn btn-primary btn-sm px-3">
+                  <i class="fa-solid fa-play me-1"></i>Launch
+                </a>
+              {% else %}
+                <span class="badge bg-light text-muted border" title="Only available for {{ GRID_LOWER_LIMIT }} to {{ GRID_UPPER_LIMIT }} participants">
+                  <i class="fa-regular fa-circle-question me-1"></i>Not available
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session-wide Testing Link -->
+    <div class="link-section-card mb-4">
+      <div class="link-section-head">
+        <div class="link-section-icon"><i class="fa-solid fa-globe"></i></div>
+        <div>
+          <h5 class="link-section-title">Session-wide testing link</h5>
+          <p class="link-section-subtitle">
+            Open this link in up to <strong>{{ num_participants }}</strong> browser tabs.
+          </p>
+        </div>
+      </div>
+      <div class="copy-link-row">
+        <input type="text" class="form-control font-monospace small" readonly value="{{ anonymous_url }}" aria-label="Session-wide testing link">
+        <button type="button" class="btn btn-outline-secondary btn-copy-url" data-copy-url="{{ anonymous_url }}">
+          <i class="fa-regular fa-copy me-1"></i><span>Copy</span>
+        </button>
+        <a target="_blank" href="{{ anonymous_url }}" class="btn btn-primary">
+          <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Open
+        </a>
+      </div>
+    </div>
+
+    <!-- Single-use Links -->
+    <div class="link-section-card">
+      <div class="link-section-head">
+        <div class="link-section-icon"><i class="fa-solid fa-key"></i></div>
+        <div class="flex-grow-1">
+          <h5 class="link-section-title">Single-use links</h5>
+          <p class="link-section-subtitle">Open each participant link in its own browser tab.</p>
+        </div>
+        <span class="admin-count-pill">
+          <i class="fa-regular fa-user me-1"></i>{{ participant_urls|length }} links
+        </span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <tbody>
+            {% for participant_url in participant_urls %}
+              <tr>
+                <td style="width: 72px;">
+                  <span class="participant-badge">P{{ forloop.counter }}</span>
+                </td>
+                <td>
+                  <a href="{{ participant_url }}" class="participant-link font-monospace small" target="_blank">{{ participant_url }}</a>
+                </td>
+                <td class="text-end" style="width: 170px;">
+                  <button type="button" class="btn btn-outline-secondary btn-sm btn-copy-url" data-copy-url="{{ participant_url }}">
+                    <i class="fa-regular fa-copy me-1"></i><span>Copy</span>
+                  </button>
+                  <a href="{{ participant_url }}" target="_blank" class="btn btn-primary btn-sm ms-1" title="Open in new tab">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  {% else %}
+
+    <p class="text-muted mb-4" style="font-size: 0.92rem;">
+      Choose whether to distribute the session-wide link, persistent room links, or individual single-use links.
+    </p>
+
+    <!-- Session-wide link -->
+    <div class="link-section-card mb-4">
+      <div class="link-section-head">
+        <div class="link-section-icon"><i class="fa-solid fa-globe"></i></div>
+        <div>
+          <h5 class="link-section-title">Session-wide link</h5>
+          <p class="link-section-subtitle">If it's not practical to use a Room, distribute this link to participants.</p>
+        </div>
+      </div>
+      <div class="copy-link-row">
+        <input type="text" class="form-control font-monospace small" readonly value="{{ anonymous_url }}" aria-label="Session-wide link">
+        <button type="button" class="btn btn-outline-secondary btn-copy-url" data-copy-url="{{ anonymous_url }}">
+          <i class="fa-regular fa-copy me-1"></i><span>Copy</span>
+        </button>
+        <a target="_blank" href="{{ anonymous_url }}" class="btn btn-primary">
+          <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Open
+        </a>
+      </div>
+    </div>
+
+    <!-- Persistent links -->
+    <div class="link-section-card mb-4">
+      <div class="link-section-head mb-0">
+        <div class="link-section-icon"><i class="fa-solid fa-door-open"></i></div>
+        <div class="flex-grow-1">
+          <h5 class="link-section-title">Persistent links</h5>
+          <p class="link-section-subtitle">For a real study session, we recommend using a dedicated room.</p>
+        </div>
+        <a href="{% url 'Rooms' %}" class="btn btn-outline-primary btn-sm px-3">
+          <i class="fa-solid fa-door-open me-1"></i>Open Rooms
+        </a>
+      </div>
+    </div>
+
+    <!-- Single-use links -->
+    <div class="link-section-card">
+      <div class="link-section-head">
+        <div class="link-section-icon"><i class="fa-solid fa-key"></i></div>
+        <div>
+          <h5 class="link-section-title">Single-use links</h5>
+          <p class="link-section-subtitle">Individual participant links for this session.</p>
+        </div>
+      </div>
+      {% include 'otree/includes/participant_code_links_table.html' with p_urls=participant_urls %}
+    </div>
+
+  {% endif %}
+
+  <script>
+    (function () {
+      document.querySelectorAll('.btn-copy-url').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var url = btn.getAttribute('data-copy-url');
+          if (!url) return;
+          var label = btn.querySelector('span');
+          var icon = btn.querySelector('i');
+          function markCopied() {
+            btn.classList.add('is-copied');
+            if (label) label.textContent = 'Copied!';
+            if (icon) {
+              icon.className = 'fa-solid fa-check me-1';
+            }
+            setTimeout(function () {
+              btn.classList.remove('is-copied');
+              if (label) label.textContent = 'Copy';
+              if (icon) {
+                icon.className = 'fa-regular fa-copy me-1';
+              }
+            }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(markCopied).catch(markCopied);
+          } else {
+            var tmp = document.createElement('textarea');
+            tmp.value = url;
+            document.body.appendChild(tmp);
+            tmp.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(tmp);
+            markCopied();
+          }
+        });
+      });
+    })();
+  </script>
+{% endblock %}

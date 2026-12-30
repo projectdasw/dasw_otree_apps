@@ -1,0 +1,168 @@
+{% extends "otree/BaseAdminAll.html" %}
+
+{% block head_title %}
+  {{ session.code|truncate_(4) }}/{{ page_emoji }}
+{% endblock %}
+
+{% block internal_styles %}
+    {{ super() }}
+    <link href="{% static 'otree/css/table.css' %}" rel="stylesheet" />
+
+    <style>
+        #session-page-container {
+          max-width: 1240px;
+          margin: 0 auto;
+          padding: 1.5rem 15px 2.5rem;
+        }
+
+        h2 {
+          font-size: 1.5rem;
+        }
+
+        h3 {
+          font-size: 1.25rem;
+        }
+
+        h4 {
+          font-size: 1.125rem;
+        }
+    </style>
+{% endblock %}
+
+{% block internal_scripts %}
+{{ super() }}
+
+<script src="{% static 'otree/js/jquery.color-2.1.2.min.js' %}"></script>
+<script src="{% static 'otree/js/jquery.timeago.js' %}"></script>
+<script src="{% static 'otree/js/jquery.timeago.en-short.js' %}"></script>
+
+{% endblock %}
+
+{% block body_main %}
+  {% if not scrsplit %}
+    {% include 'otree/includes/navbar.html' %}
+  {% endif %}
+
+  <div id="session-page-container">
+    {% if not scrsplit %}
+      <div class="session-header-card mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <div class="session-breadcrumb mb-1">
+              {% if session.is_demo %}
+                <a href="{% url 'DemoIndex' %}"><i class="fa-solid fa-arrow-left me-1"></i>Back to Demo</a>
+              {% else %}
+                <a href="{% url 'Sessions' %}"><i class="fa-solid fa-arrow-left me-1"></i>Back to Sessions</a>
+              {% endif %}
+            </div>
+            <h2 class="session-header-title mb-0">
+              {{ session.config.display_name }}
+            </h2>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="session-meta-pill">
+              <span class="text-muted me-1">Code:</span>
+              <strong class="font-monospace">{{ session.code }}</strong>
+            </span>
+            <span class="session-meta-pill">
+              <i class="fa-solid fa-cube me-1 text-muted"></i>
+              <code>{{ session.config.name }}</code>
+            </span>
+            {% if session.is_demo %}
+              <span class="session-demo-badge">
+                <i class="fa-solid fa-flask me-1"></i>Demo Session
+              </span>
+            {% else %}
+              <span class="session-live-badge">
+                <i class="fa-solid fa-circle-dot me-1"></i>Live Session
+              </span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% block menus %}
+      <div class="session-tabs-wrap mb-4">
+        <ul class="nav nav-tabs session-nav-tabs mb-0">
+          {% if not scrsplit %}
+            <li class="nav-item" role="presentation">
+              {% if session.is_demo %}
+                <a class="nav-link" href="{% url 'CreateDemoSession' session.config.name %}">
+                  <i class="fa-solid fa-plus me-1"></i>New
+                </a>
+              {% else %}
+                <a class="nav-link SessionEditProperties" href="{% url 'SessionEditProperties' session.code %}">
+                  <i class="fa-solid fa-pen-to-square me-1"></i>Edit
+                </a>
+              {% endif %}
+            </li>
+            <li class="nav-item">
+              <a class="nav-link SessionStartLinks" href="{% url 'SessionStartLinks' session.code %}?{{ scrsplit_param }}">
+                <i class="fa-solid fa-link me-1"></i>Links
+              </a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link SessionMonitor" href="{% url 'SessionMonitor' session.code %}?{{ scrsplit_param }}">
+              <i class="fa-solid fa-desktop me-1"></i>Monitor
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link SessionData" href="{% url 'SessionData' session.code %}?{{ scrsplit_param }}">
+              <i class="fa-solid fa-table me-1"></i>Data
+            </a>
+          </li>
+          {% if session.is_mturk %}
+            <li class="nav-item">
+              <a class="nav-link MTurkSessionPayments" href="{% url 'MTurkSessionPayments' session.code %}?{{ scrsplit_param }}">
+                <i class="fa-solid fa-wallet me-1"></i>Payments
+              </a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link SessionPayments" href="{% url 'SessionPayments' session.code %}?{{ scrsplit_param }}">
+                <i class="fa-solid fa-wallet me-1"></i>Payments
+              </a>
+            </li>
+          {% endif %}
+          {% if session.has_admin_report() %}
+            <li class="nav-item">
+              <a class="nav-link AdminReport" href="{% url 'AdminReport' session.code %}?{{ scrsplit_param }}">
+                <i class="fa-solid fa-chart-column me-1"></i>Report
+              </a>
+            </li>
+          {% endif %}
+          {% if session.is_mturk %}
+            <li class="nav-item">
+              <a class="nav-link MTurkCreateHIT" href="{% url 'MTurkCreateHIT' session.code %}">
+                <i class="fa-solid fa-cloud me-1"></i>MTurk
+              </a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <a class="nav-link SessionDescription" href="{% url 'SessionDescription' session.code %}">
+              <i class="fa-regular fa-file-lines me-1"></i>Description
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <style>
+        .session-nav-tabs .{{ current_page_name }} {
+            color: var(--dasw-navy, #132a42) !important;
+            background: #ffffff !important;
+            border-bottom: 3px solid var(--dasw-blue, #245b8a) !important;
+        }
+      </style>
+
+    {% endblock %}
+
+    <div>
+      {% block content %}{% endblock %}
+    </div>
+    <br/>
+  </div>
+
+<div id='websocket-server-error' class="top-left-fixed-alert" style="visibility: hidden"></div>
+{% endblock body_main %}

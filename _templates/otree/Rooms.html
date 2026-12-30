@@ -1,0 +1,48 @@
+{% extends "otree/BaseAdminRegular.html" %}
+
+{% block head_title %}Rooms{% endblock %}
+{% block title %}Rooms{% endblock %}
+
+{% block content %}
+
+  {% if rooms %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <p class="text-muted mb-0" style="font-size: 0.92rem;">
+        Select a room below to manage its active session and participant links.
+      </p>
+      <span class="admin-count-pill">
+        <i class="fa-solid fa-door-open me-1"></i>{{ rooms|length }} rooms
+      </span>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+      {% for room in rooms %}
+        <div class="col">
+          <a class="room-card" href="{% url 'RoomWithoutSession' room.name %}">
+            <div class="room-card-icon">
+              <i class="fa-solid fa-door-open"></i>
+            </div>
+            <div class="flex-grow-1 min-w-0">
+              <div class="room-card-title">{{ room.display_name }}</div>
+              <div class="room-card-meta"><code>{{ room.name }}</code></div>
+            </div>
+            <div class="room-card-arrow">
+              <i class="fa-solid fa-chevron-right"></i>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="admin-empty-state">
+      <div class="admin-empty-icon">
+        <i class="fa-solid fa-door-closed"></i>
+      </div>
+      <h5 class="fw-bold mb-1">No rooms configured</h5>
+      <p class="text-muted mb-0" style="font-size: 0.9rem; max-width: 460px; margin: 0 auto;">
+        Add a <code>ROOMS</code> list inside <code>settings.py</code> to create persistent experiment rooms with reusable participant URLs.
+      </p>
+    </div>
+  {% endif %}
+
+{% endblock %}

@@ -1,5 +1,5 @@
 {% extends "otree/BaseAdminRegular.html" %}
-{% block head_title %}Experiment Demo {% endblock %}
+{% block head_title %}Experiment Demo — DASW Lab{% endblock %}
 {% block internal_styles %}
     {{ super() }}
     <!-- Bootstrap -->
@@ -11,799 +11,670 @@
 {% endblock %}
 
 {% block content %}
-    <div class="custom-demo-page mb-4">
-        <!-- Hero section -->
-        <div class="card hero-section text-white p-4 mb-4">
-            <div class="card-body">
-                <h1>Experimental Research Laboratory</h1>
-                <p>
-                    A collection of interactive experiments and research
-                    applications developed using oTree.
-                </p>
-                <p class="m-0" style="font-size: 14px; color: var(--dasw-muted);">
-                    <span>Research &amp; Behavioral Experiments</span>
-                    <span class="meta-divider">/</span>
-                    <span>Powered by oTree</span>
-                </p>
-            </div>
-        </div>
-
-        <!-- Introduction -->
-        <div class="row mb-4">
-            <div class="col-8">
-                <h4 class="fw-bold">Explore Our Experiments</h4>
-                <p style="font-size: 14px;">
-                    Select an experiment below to launch its demo session.
-                    Each experiment provides an interactive environment for
-                    exploring its research task or experimental mechanism.
-                </p>
-            </div>
-            <div class="col-4 d-flex flex-row justify-content-end">
-                <div class="card text-white" style="background: var(--dasw-blue);">
-                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                        <h1>{{ session_info|length }}</h1>
-                        <span style="font-size: 12px;">Available Configurations</span>
+    <div class="custom-demo-page">
+        <!-- Hero Section -->
+        <section class="demo-hero mb-4">
+            <div class="demo-hero-inner row align-items-center g-4">
+                <div class="col-lg-7">
+                    <div class="hero-eyebrow">
+                        <i class="fa-solid fa-flask"></i>
+                        <span>DASW Research Laboratory</span>
+                    </div>
+                    <h1 class="demo-hero-title">Experimental Research Laboratory</h1>
+                    <p class="demo-hero-subtitle">
+                        A curated collection of interactive behavioral experiments, real-effort tasks,
+                        and research simulations developed using oTree.
+                    </p>
+                    <div class="demo-hero-meta">
+                        <span><i class="fa-solid fa-layer-group me-1"></i>Research &amp; Behavioral Experiments</span>
+                        <span class="meta-divider">&bull;</span>
+                        <span><i class="fa-solid fa-bolt me-1"></i>Powered by oTree</span>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="hero-stats">
+                        <div class="hero-stat-card">
+                            <div class="hero-stat-value" id="stat-total">{{ session_info|length }}</div>
+                            <div class="hero-stat-label">Total Apps</div>
+                        </div>
+                        <div class="hero-stat-card stat-ready">
+                            <div class="hero-stat-value" id="stat-ready">0</div>
+                            <div class="hero-stat-label">Completed</div>
+                        </div>
+                        <div class="hero-stat-card stat-progress">
+                            <div class="hero-stat-value" id="stat-progress">0</div>
+                            <div class="hero-stat-label">In Process</div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Search & Filter -->
-        <div class="d-flex flex-row mb-4">
-            <div class="w-100">
-                <label for="search-input" class="form-label">Search experiments</label>
-                <div class="input-group">
-                    <span class="input-group-text">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </span>
-                    <input type="search" class="form-control" id="search-input"
-                       placeholder="Search by name or description..." autocomplete="off">
+        <!-- Search, Status & Category Toolbar -->
+        <section class="demo-toolbar mb-4" aria-label="Experiment filters">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-7">
+                    <label for="search-input" class="form-label">Search Experiments</label>
+                    <div class="input-group demo-search-group">
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="search" class="form-control" id="search-input"
+                               placeholder="Search by title, config name, or description..." autocomplete="off">
+                        <span class="input-group-text search-kbd-hint d-none d-sm-inline-flex align-items-center"
+                              title="Press / to search">
+                            <kbd>/</kbd>
+                        </span>
+                    </div>
                 </div>
-                <div class="form-text results-info" aria-live="polite">
-                    <span id="results-count">Showing all experiments</span>
+                <div class="col-md-5">
+                    <label class="form-label" for="category-filter">App Status</label>
+                    <div class="input-group demo-select-group">
+                        <span class="input-group-text">
+                            <i class="fa-solid fa-sliders"></i>
+                        </span>
+                        <select class="form-select" id="category-filter">
+                            <option value="all">All status</option>
+                            <option value="development-process">In-Process (Development)</option>
+                            <option value="integration-process">In-Process (Integration)</option>
+                            <option value="patch-process">In-Process (Patch)</option>
+                            <option value="development-complete">Completed (Development)</option>
+                            <option value="integration-complete">Completed (Integration)</option>
+                            <option value="patch-complete">Completed (Patch)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
-            <div class="w-100">
-                <label class="form-label" for="category-filter">Apps Status</label>
-                <div class="input-group">
-                    <span class="input-group-text">
-                        <i class="fa-solid fa-layer-group"></i>
-                    </span>
-                    <select class="form-select" id="category-filter">
-                        <option value="all">All status</option>
-                        <option value="development-process">In-Process (Development)</option>
-                        <option value="integration-process">In-Process (Integration)</option>
-                        <option value="patch-process">In-Process (Patch)</option>
-                        <option value="development-complete">Completed (Development)</option>
-                        <option value="integration-complete">Completed (Integration)</option>
-                        <option value="patch-complete">Completed (Patch)</option>
-                    </select>
-                </div>
-            </div>
-        </div>
 
-        <!-- Category Badge -->
-        <div class="card sticky-top mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center bg-white">
-                <h5 class="m-0">Apps Category</h5>
-                <div class="d-flex flex-row align-items-center gap-2">
-                    <!-- Active Filter Summary -->
-                    <div id="active-filter-summary" class="d-flex flex-wrap align-items-center gap-2"
-                         hidden></div>
-                    <!-- Reset Filter button -->
-                    <button type="button" class="btn btn-outline-secondary btn-sm" id="reset-filter">
-                        <i class="fa-solid fa-rotate-left me-1"></i>
-                        Reset Filter
-                    </button>
-                </div>
-            </div>
-            <div class="card-body">
-                <button type="button" class="btn badge text-bg-primary bg-gradient category-filter-badge active"
+            <div class="category-pills mt-3" role="group" aria-label="Filter by category">
+                <button type="button" class="category-filter-badge active"
                         data-category-filter="all" aria-pressed="true">
-                    All Categories
-                    <span data-category-count="all">0</span>
+                    <span class="category-label">All</span>
+                    <span class="category-count-pill" data-category-count="all">0</span>
                 </button>
-                <button type="button" class="btn badge text-bg-secondary bg-gradient category-filter-badge"
-                        data-category-filter="decision-making" aria-pressed="false">
-                    Decision-Making
-                    <span data-category-count="decision-making">0</span>
-                </button>
-                <button type="button" class="btn badge text-bg-success bg-gradient category-filter-badge"
+                <button type="button" class="category-filter-badge"
                         data-category-filter="real-effort-task" aria-pressed="false">
-                    Real Effort Task
-                    <span data-category-count="real-effort-task">0</span>
+                    <span class="category-label">Real Effort Task</span>
+                    <span class="category-count-pill" data-category-count="real-effort-task">0</span>
                 </button>
-                <button type="button" class="btn badge text-bg-warning bg-gradient category-filter-badge"
-                        data-category-filter="shopping-simulation" aria-pressed="false">
-                    Shopping Simulation
-                    <span data-category-count="shopping-simulation">0</span>
-                </button>
-                <button type="button" class="btn badge text-bg-info bg-gradient category-filter-badge"
-                        data-category-filter="puzzle-problem-solving" aria-pressed="false">
-                    Puzzle &amp; Problem Solving
-                    <span data-category-count="puzzle-problem-solving">0</span>
-                </button>
-                <button type="button" class="btn badge text-bg-dark bg-gradient category-filter-badge"
-                        data-category-filter="style-templates" aria-pressed="false">
-                    Custom Templates
-                    <span data-category-count="style-templates">0</span>
-                </button>
-                <button type="button" class="btn badge text-bg-danger bg-gradient category-filter-badge"
+                <button type="button" class="category-filter-badge"
                         data-category-filter="research-experiment" aria-pressed="false">
-                    Research Experiment
-                    <span data-category-count="research-experiment">0</span>
+                    <span class="category-label">Research Experiment</span>
+                    <span class="category-count-pill" data-category-count="research-experiment">0</span>
+                </button>
+                <button type="button" class="category-filter-badge"
+                        data-category-filter="shopping-simulation" aria-pressed="false">
+                    <span class="category-label">Shopping Simulation</span>
+                    <span class="category-count-pill" data-category-count="shopping-simulation">0</span>
+                </button>
+                <button type="button" class="category-filter-badge"
+                        data-category-filter="decision-making" aria-pressed="false">
+                    <span class="category-label">Decision-Making</span>
+                    <span class="category-count-pill" data-category-count="decision-making">0</span>
+                </button>
+                <button type="button" class="category-filter-badge"
+                        data-category-filter="puzzle-problem-solving" aria-pressed="false">
+                    <span class="category-label">Puzzle &amp; Problem Solving</span>
+                    <span class="category-count-pill" data-category-count="puzzle-problem-solving">0</span>
+                </button>
+                <button type="button" class="category-filter-badge"
+                        data-category-filter="style-templates" aria-pressed="false">
+                    <span class="category-label">Custom Templates</span>
+                    <span class="category-count-pill" data-category-count="style-templates">0</span>
                 </button>
             </div>
-        </div>
-        <!-- No Results apps card -->
-        <div class="card no-results mx-auto border-0 rounded-4 overflow-hidden">
-            <div class="card-body bg-light text-center py-5">
-                <h3 class="text-muted">No apps found</h3>
-                <p class="text-muted m-0">Try another keyword or select a different category.</p>
+
+            <div class="toolbar-meta-row">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="results-info" id="results-count" aria-live="polite">Showing all experiments</span>
+                    <div id="active-filter-summary" class="d-flex flex-wrap align-items-center gap-1" hidden></div>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm btn-reset-filter" id="reset-filter" hidden>
+                    <i class="fa-solid fa-rotate-left me-1"></i>
+                    Reset Filters
+                </button>
             </div>
+        </section>
+
+        <!-- No Results State -->
+        <div class="no-results no-results-card mb-4" hidden>
+            <div class="no-results-icon">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">No experiments found</h5>
+            <p class="text-muted mb-3" style="font-size: 0.9rem;">
+                Try adjusting your keyword, status, or category filter.
+            </p>
+            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" id="empty-reset-filter">
+                <i class="fa-solid fa-rotate-left me-1"></i>
+                Clear all filters
+            </button>
         </div>
-        <!-- Main Content card -->
-        <div class="row row-cols-1 row-cols-md-2 g-4 experiment-grid">
+
+        <!-- Experiment Cards Grid -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 experiment-grid">
             {% for s in session_info %}
-                <!-- Update / Patch History Modal -->
-                <div class="modal fade" id="patchModal-{{ s.name }}" tabindex="-1"
-                     aria-labelledby="patchModalLabel-{{ s.name }}" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-lg">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <div>
-                                    <h5 class="modal-title m-0" id="patchModalLabel-{{ s.name }}">
-                                        <i class="fa-solid fa-clock-rotate-left"></i>
-                                        <span>Patch History</span>
-                                    </h5>
-                                </div>
-                            </div>
-                            <div class="modal-body">
-                                {% if s.name == 'apps_algebraic' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 15, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Development Started</div>
-                                                <p class="m-0">
-                                                    Initial development of the RET Basic Algebraic application.
-                                                    Features and functionality may change during development.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Development)</span>
-                                            </span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 21, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Development Completed</div>
-                                                <p class="m-0">
-                                                    RET Basic Algebraic have been completed development.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Development)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% elif s.name == 'poor_assistance' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 19, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration in-queue</div>
-                                                <p class="m-0">
-                                                    Initial real experiment integration of the Poor Assistance.
-                                                    Integration process in-queue.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Integration)</span>
-                                            </span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 23, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration started</div>
-                                                <p class="m-0">
-                                                    Initial real experiment integration of the Poor Assistance.
-                                                    Features and functionality may change during integration.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Integration)</span>
-                                            </span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 23, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration completed</div>
-                                                <p class="m-0">
-                                                    Poor Assistance experiment have been completed integration.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Integration)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% elif s.name == 'moral_environments' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 19, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration in-queue</div>
-                                                <p class="m-0">
-                                                    Initial real experiment integration of the Moral Environments.
-                                                    Integration process in-queue.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Integration)</span>
-                                            </span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 23, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration started</div>
-                                                <p class="m-0">
-                                                    Initial real experiment integration of the Moral Environments.
-                                                    Features and functionality may change during integration.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Integration)</span>
-                                            </span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 23, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration completed</div>
-                                                <p class="m-0">
-                                                    Moral Environments experiment have been completed integration.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Integration)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% elif s.name == 'donation' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 19, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration in-queue</div>
-                                                <p class="m-0">
-                                                    Initial real experiment integration of the Donation.
-                                                    Integration process in-queue.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-danger rounded-pill">
-                                                <i class="fa-regular fa-clock"></i>
-                                                <span>In-Process (Integration)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% elif s.name == 'digital_payment' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 19, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration in-queue</div>
-                                                <p class="m-0">
-                                                    Initial real experiment integration of the Digital Payment.
-                                                    Integration process in-queue.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-danger rounded-pill">
-                                                <i class="fa-regular fa-clock"></i>
-                                                <span>In-Process (Integration)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% elif s.name == 'tax_evasion' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 19, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration in-queue</div>
-                                                <p class="m-0">
-                                                    Initial real experiment integration of the Tax Evasion.
-                                                    Integration process in-queue.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-danger rounded-pill">
-                                                <i class="fa-regular fa-clock"></i>
-                                                <span>In-Process (Integration)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% elif s.name == 'alabama_project' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 19, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Integration in-queue</div>
-                                                <p class="m-0">
-                                                    Initial real experiment integration of the Alabama Project.
-                                                    Integration process in-queue.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-danger rounded-pill">
-                                                <i class="fa-regular fa-clock"></i>
-                                                <span>In-Process (Integration)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% elif s.name == 'templates_style' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 19, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Development in-queue</div>
-                                                <p class="m-0">
-                                                    Initial development of the Custom Templates.
-                                                    Features and functionality may change during development.
-                                                </p>
-                                            </div>
-                                            <!-- <span class="badge text-bg-warning rounded-pill">
-                                                <i class="fa-regular fa-clock"></i>
-                                                <span>In-Process (Development)</span>
-                                            </span> -->
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Development)</span>
-                                            </span>
-                                        </li>
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 21, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Development Completed</div>
-                                                <p class="m-0">
-                                                    Custom Templates have been completed development.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-success bg-gradient ms-2">
-                                                <i class="fa-regular fa-circle-check"></i>
-                                                <span>Completed (Development)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% else %}
-                                    <div class="text-center py-4">
-                                        <i class="fa-regular fa-clipboard text-muted mb-3 fs-1"></i>
-                                        <h6>No Update History</h6>
-                                        <p class="text-muted m-0">
-                                            No patch notes have been recorded for this application yet.
-                                        </p>
-                                    </div>
-                                {% endif %}
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
-                                    <i class="fa-regular fa-circle-xmark"></i>
-                                    <span>Close</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Documentation Modal -->
-                <div class="modal fade" id="documentationModal-{{ s.name }}" tabindex="-1"
-                     aria-labelledby="documentationModalLabel-{{ s.name }}" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered modal-lg">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <div>
-                                    <h5 class="modal-title m-0" id="documentationModalLabel-{{ s.name }}">
-                                        <i class="fa-regular fa-file-lines"></i>
-                                        <span>Documentation</span>
-                                    </h5>
-                                </div>
-                            </div>
-                            <div class="modal-body">
-                                {% if s.name == 'apps_algebraic' %}
-                                    <ul class="list-group">
-                                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                                            <div class="d-flex flex-column ms-2 me-auto">
-                                                <span class="text-muted" style="font-size: 14px;">
-                                                    October 15, 2026
-                                                </span>
-                                                <div class="fw-bold mb-2">Development Started</div>
-                                                <p class="m-0">
-                                                    Initial development of the Algebraic experiment application.
-                                                    Features and functionality may change during development.
-                                                </p>
-                                            </div>
-                                            <span class="badge text-bg-warning rounded-pill">
-                                                <i class="fa-solid fa-code-merge"></i>
-                                                <span>In-Process (Integration)</span>
-                                            </span>
-                                        </li>
-                                    </ul>
-                                {% else %}
-                                    <div class="text-center py-4">
-                                        <i class="fa-regular fa-clipboard text-muted mb-3 fs-1"></i>
-                                        <h6>No Documentation</h6>
-                                        <p class="text-muted m-0">
-                                            No documentation have been recorded for this application yet.
-                                        </p>
-                                    </div>
-                                {% endif %}
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
-                                    <i class="fa-regular fa-circle-xmark"></i>
-                                    <span>Close</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Demo Apps Card -->
                 <div class="col">
-                    <div class="card h-100">
-                        <div class="card-header d-flex flex-row justify-content-between align-items-center bg-white">
-                            <code>Demo Apps</code>
-                            <span class="badge text-bg-info bg-gradient"
-                                data-category="
-                                    {% if s.name == 'apps_investment' or s.name == 'apps_donation_with_rank' %}
-                                        decision-making
-                                    {% elif s.name == 'apps_transcription_continuous' or s.name == 'apps_transcription_exact'
-                                    or s.name == 'apps_count_word' or s.name == 'apps_slot_machine' or s.name == 'apps_algebraic'
-                                    or s.name == 'apps_decoding' %}
-                                        real-effort-task
-                                    {% elif s.name == 'apps_shop_apps' %}
-                                        shopping-simulation
-                                    {% elif s.name == 'templates_style' %}
-                                        style-templates
-                                    {#{% elif s.name == 'apps_algebraic' or s.name == 'apps_decoding' %}#}
-                                    {#puzzle-problem-solving#}
-                                    {% else %}
-                                        research-experiment
-                                    {% endif %}">
-                                {% if s.name == 'apps_investment' or s.name == 'apps_donation_with_rank'%}
-                                    Decision-Making
-                                {% elif s.name == 'apps_transcription_continuous' or s.name == 'apps_transcription_exact'
-                                    or s.name == 'apps_count_word' or s.name == 'apps_slot_machine' or s.name == 'apps_algebraic'
-                                    or s.name == 'apps_decoding'%}
-                                    Real Effort Task
+                    <article class="card h-100 experiment-card" data-card-category="{% if s.name == 'apps_investment' or s.name == 'apps_donation_with_rank' %}decision-making{% elif s.name == 'apps_transcription_continuous' or s.name == 'apps_transcription_exact' or s.name == 'apps_count_word' or s.name == 'apps_slot_machine' or s.name == 'apps_algebraic' or s.name == 'apps_decoding' %}real-effort-task{% elif s.name == 'apps_shop_apps' %}shopping-simulation{% elif s.name == 'templates_style' %}style-templates{% else %}research-experiment{% endif %}">
+                        <!-- Card Header -->
+                        <div class="experiment-card-header">
+                            <span class="cat-pill" data-category="{% if s.name == 'apps_investment' or s.name == 'apps_donation_with_rank' %}decision-making{% elif s.name == 'apps_transcription_continuous' or s.name == 'apps_transcription_exact' or s.name == 'apps_count_word' or s.name == 'apps_slot_machine' or s.name == 'apps_algebraic' or s.name == 'apps_decoding' %}real-effort-task{% elif s.name == 'apps_shop_apps' %}shopping-simulation{% elif s.name == 'templates_style' %}style-templates{% else %}research-experiment{% endif %}">
+                                {% if s.name == 'apps_investment' or s.name == 'apps_donation_with_rank' %}
+                                    <i class="fa-solid fa-scale-balanced"></i>
+                                    <span>Decision-Making</span>
+                                {% elif s.name == 'apps_transcription_continuous' or s.name == 'apps_transcription_exact' or s.name == 'apps_count_word' or s.name == 'apps_slot_machine' or s.name == 'apps_algebraic' or s.name == 'apps_decoding' %}
+                                    <i class="fa-solid fa-keyboard"></i>
+                                    <span>Real Effort Task</span>
                                 {% elif s.name == 'apps_shop_apps' %}
-                                    Shopping Simulation
-                                {#{% elif s.name == 'apps_algebraic' or s.name == 'apps_decoding' %}#}
-                                {#Puzzle &amp; Problem Solving#}
+                                    <i class="fa-solid fa-cart-shopping"></i>
+                                    <span>Shopping Simulation</span>
                                 {% elif s.name == 'templates_style' %}
-                                    Custom Templates
+                                    <i class="fa-solid fa-palette"></i>
+                                    <span>Custom Templates</span>
                                 {% else %}
-                                    Research Experiment
+                                    <i class="fa-solid fa-flask-vial"></i>
+                                    <span>Research Experiment</span>
                                 {% endif %}
                             </span>
+
+                            {% if s.name == 'donation'
+                                or s.name == 'digital_payment'
+                                or s.name == 'tax_evasion'
+                                or s.name == 'alabama_project' %}
+                                <span class="status-pill status-integration-process" data-status="integration-process">
+                                    <span class="status-dot"></span>
+                                    <span>In-Process (Integration)</span>
+                                </span>
+                            {% elif s.name == 'templates_style' or s.name == 'apps_algebraic' %}
+                                <span class="status-pill status-complete" data-status="development-complete">
+                                    <span class="status-dot"></span>
+                                    <span>Completed (Development)</span>
+                                </span>
+                            {% elif s.name == 'poor_assistance' or s.name == 'moral_environments' %}
+                                <span class="status-pill status-complete" data-status="integration-complete">
+                                    <span class="status-dot"></span>
+                                    <span>Completed (Integration)</span>
+                                </span>
+                            {% endif %}
                         </div>
-                        <div class="card-body">
-                            <div class="d-flex flex-row align-items-center">
-                                <h4 class="card-title">{{ s.display_name }}</h4>
 
-                                <!-- In-Process (Development) -->
-{#                                {% if s.name == 'apps_algebraic' %}#}
-{#                                    <span class="badge text-bg-warning bg-gradient ms-2"#}
-{#                                          data-status="development-process">#}
-{#                                        <i class="fa-regular fa-clock"></i>#}
-{#                                        <span>In-Process (Development)</span>#}
-{#                                    </span>#}
-{#                                {% endif %}#}
-
-                                <!-- In Process (Integration) -->
-                                {% if s.name == 'donation'
-                                    or s.name == 'digital_payment'
-                                    or s.name == 'tax_evasion'
-                                    or s.name == 'alabama_project'
-                                        %}
-                                    <span class="badge text-bg-danger bg-gradient ms-2"
-                                          data-status="integration-process">
-                                        <i class="fa-solid fa-code-merge"></i>
-                                        <span>In-Process (Integration)</span>
-                                    </span>
-                                {% endif %}
-
-                                <!-- In Process (Patch) -->
-{#                                {% if s.name == 'apps_shop_apps' %}#}
-{#                                    <span class="badge text-bg-dark bg-gradient ms-2"#}
-{#                                          data-status="patch-process">#}
-{#                                        <i class="fa-solid fa-code-merge"></i>#}
-{#                                        <span>In-Process (Patch)</span>#}
-{#                                    </span>#}
-{#                                {% endif %}#}
-
-                                <!-- Completed (Development) -->
-                                {% if s.name == 'templates_style' or s.name == 'apps_algebraic' %}
-                                    <span class="badge text-bg-success bg-gradient ms-2"
-                                          data-status="development-complete">
-                                        <i class="fa-regular fa-circle-check"></i>
-                                        <span>Completed (Development)</span>
-                                    </span>
-                                {% endif %}
-
-                                <!-- Completed (Integration) -->
-                                {% if s.name == 'poor_assistance' or s.name == 'moral_environments' %}
-                                    <span class="badge text-bg-success bg-gradient ms-2"
-                                          data-status="integration-complete">
-                                        <i class="fa-solid fa-code-merge"></i>
-                                        <span>Complete (Integration)</span>
-                                    </span>
-                                {% endif %}
-
-                                <!-- Completed (Patch) -->
-{#                                {% if s.name == 'apps_algebraic' %}#}
-{#                                    <span class="badge text-bg-success bg-gradient ms-2"#}
-{#                                          data-status="patch-complete">#}
-{#                                        <i class="fa-regular fa-circle-check"></i>#}
-{#                                        <span>Completed (Patch)</span>#}
-{#                                    </span>#}
-{#                                {% endif %}#}
+                        <!-- Card Body -->
+                        <div class="card-body experiment-card-body">
+                            <div>
+                                <h4 class="experiment-card-title">{{ s.display_name }}</h4>
+                                <p class="experiment-card-desc">
+                                    {% if s.name == 'apps_transcription_continuous' %}
+                                        A continuous transcription task designed to explore text
+                                        processing and real-effort performance.
+                                    {% elif s.name == 'apps_count_word' %}
+                                        A word-counting task for exploring participant effort,
+                                        accuracy, and performance in a text-based activity.
+                                    {% elif s.name == 'apps_transcription_exact' %}
+                                        An exact transcription task focused on accurately
+                                        reproducing the provided text.
+                                    {% elif s.name == 'apps_shop_apps' %}
+                                        An interactive shopping simulation involving item
+                                        selection and purchase-related decisions.
+                                    {% elif s.name == 'apps_investment' %}
+                                        An investment decision experiment for exploring
+                                        choices under risk and uncertainty.
+                                    {% elif s.name == 'apps_donation_with_rank' %}
+                                        A donation experiment that incorporates a ranking
+                                        mechanism into the decision-making process.
+                                    {% elif s.name == 'apps_algebraic' %}
+                                        An algebraic problem-solving task for exploring
+                                        performance in mathematical activities.
+                                    {% elif s.name == 'apps_decoding' %}
+                                        A decoding task involving the interpretation of
+                                        symbols or codes according to given rules.
+                                    {% elif s.name == 'apps_slot_machine' %}
+                                        A slot-machine-style experiment for exploring
+                                        choices and responses to uncertain outcomes.
+                                    {% else %}
+                                        Explore this experimental application in a demo
+                                        session using its registered oTree configuration.
+                                    {% endif %}
+                                </p>
                             </div>
-                            <p class="card-text" style="font-size: 14px;">
+
+                            <!-- Compact Metadata Strip -->
+                            <div class="experiment-meta-grid">
+                                <div>
+                                    <span class="meta-label">Configuration ID</span>
+                                    <code class="meta-code">{{ s.name }}</code>
+                                </div>
+                                <div class="meta-participants">
+                                    <span class="meta-label">Participants</span>
+                                    <span class="meta-participants-val">
+                                        <i class="fa-regular fa-user text-muted" style="font-size: 0.78rem;"></i>
+                                        {{ s.num_demo_participants }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Experiment Details -->
+                            <div class="experiment-details-box">
                                 {% if s.name == 'apps_transcription_continuous' %}
-                                    A continuous transcription task designed to explore text
-                                    processing and real-effort performance.
-                                {% elif s.name == 'apps_count_word' %}
-                                    A word-counting task for exploring participant effort,
-                                    accuracy, and performance in a text-based activity.
-                                {% elif s.name == 'apps_transcription_exact' %}
-                                    An exact transcription task focused on accurately
-                                    reproducing the provided text.
-                                {% elif s.name == 'apps_shop_apps' %}
-                                    An interactive shopping simulation involving item
-                                    selection and purchase-related decisions.
-                                {% elif s.name == 'apps_investment' %}
-                                    An investment decision experiment for exploring
-                                    choices under risk and uncertainty.
-                                {% elif s.name == 'apps_donation_with_rank' %}
-                                    A donation experiment that incorporates a ranking
-                                    mechanism into the decision-making process.
-                                {% elif s.name == 'apps_algebraic' %}
-                                    An algebraic problem-solving task for exploring
-                                    performance in mathematical activities.
-                                {% elif s.name == 'apps_decoding' %}
-                                    A decoding task involving the interpretation of
-                                    symbols or codes according to given rules.
-                                {% elif s.name == 'apps_slot_machine' %}
-                                    A slot-machine-style experiment for exploring
-                                    choices and responses to uncertain outcomes.
-                                {% else %}
-                                    Explore this experimental application in a demo
-                                    session using its registered oTree configuration.
-                                {% endif %}
-                            </p>
-                            <ul class="list-group mb-4">
-                                <li class="list-group-item d-flex flex-column">
-                                    <span style="font-size: 14px;">Configuration</span>
-                                    <code class="fs-5">{{ s.name }}</code>
-                                </li>
-                                <li class="list-group-item d-flex flex-column">
-                                    <span style="font-size: 14px;">Demo participants</span>
-                                    <code class="fs-4">{{ s.num_demo_participants }}</code>
-                                </li>
-                            </ul>
-                            <ul class="list-group list-group-flush mb-4">
-                                <li class="list-group-item active fw-bold rounded-3" style="font-size: 14px;">
-                                    <i class="fa-solid fa-vial-circle-check"></i>
-                                    <span>View Apps Details</span>
-                                </li>
-                                <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                    <div class="ms-2 me-auto">
-                                        <div class="fw-bold experiment-detail-head">Documentation / Patch Notes</div>
-                                        <button type="button" class="btn btn-primary bg-gradient btn-sm mt-2"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#documentationModal-{{ s.name }}">
-                                            <i class="fa-regular fa-file-lines"></i>
-                                            <span>Documentation</span>
-                                        </button>
-                                        <button type="button" class="btn btn-info bg-gradient btn-sm mt-2"
-                                                data-bs-toggle="modal" data-bs-target="#patchModal-{{ s.name }}">
-                                            <i class="fa-solid fa-clock-rotate-left"></i>
-                                            <span>View Patch History</span>
-                                        </button>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-bullseye"></i>
+                                        <div><strong>Objective:</strong> <span>Explore participant performance in a continuous text transcription task.</span></div>
                                     </div>
-                                </li>
-                                {% if s.name == 'apps_transcription_continuous' %}
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Objective</div>
-                                            <span class="experiment-detail-text">
-                                                Explore participant performance in a continuous text transcription task.
-                                            </span>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Task Type</div>
-                                            <span class="experiment-detail-text">
-                                                Real-effort task involving continuous transcription.
-                                            </span>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Research Focus</div>
-                                            <span class="experiment-detail-text">
-                                                Text processing, task performance, and participant effort.
-                                            </span>
-                                        </div>
-                                    </li>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-list-check"></i>
+                                        <div><strong>Task Type:</strong> <span>Real-effort task involving continuous transcription.</span></div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-microscope"></i>
+                                        <div><strong>Focus:</strong> <span>Text processing, task performance, and participant effort.</span></div>
+                                    </div>
                                 {% elif s.name == 'apps_transcription_exact' %}
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Objective</div>
-                                            <span class="experiment-detail-text">
-                                                Explore performance in a transcription task requiring accurate
-                                                reproduction of text.
-                                            </span>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Task Type</div>
-                                            <span class="experiment-detail-text">
-                                                Text transcription and accuracy task.
-                                            </span>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Research Focus</div>
-                                            <span class="experiment-detail-text">
-                                                Accuracy, attention to detail, and task completion.
-                                            </span>
-                                        </div>
-                                    </li>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-bullseye"></i>
+                                        <div><strong>Objective:</strong> <span>Explore performance in a transcription task requiring accurate reproduction of text.</span></div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-list-check"></i>
+                                        <div><strong>Task Type:</strong> <span>Text transcription and accuracy task.</span></div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-microscope"></i>
+                                        <div><strong>Focus:</strong> <span>Accuracy, attention to detail, and task completion.</span></div>
+                                    </div>
                                 {% elif s.name == 'apps_count_word' %}
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Objective</div>
-                                            <span class="experiment-detail-text">
-                                                Explore participant performance in a word-counting activity.
-                                            </span>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Task Type</div>
-                                            <span class="experiment-detail-text">
-                                                Text-based counting task.
-                                            </span>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Research Focus</div>
-                                            <span class="experiment-detail-text">
-                                                Accuracy, concentration, and participant effort.
-                                            </span>
-                                        </div>
-                                    </li>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-bullseye"></i>
+                                        <div><strong>Objective:</strong> <span>Explore participant performance in a word-counting activity.</span></div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-list-check"></i>
+                                        <div><strong>Task Type:</strong> <span>Text-based counting task.</span></div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-microscope"></i>
+                                        <div><strong>Focus:</strong> <span>Accuracy, concentration, and participant effort.</span></div>
+                                    </div>
                                 {% elif s.name == 'apps_shop_apps' %}
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Objective</div>
-                                            <span class="experiment-detail-text">
-                                                Explore choices and actions in an interactive shopping simulation.
-                                            </span>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Task Type</div>
-                                            <span class="experiment-detail-text">
-                                                Shopping and purchase-decision simulation.
-                                            </span>
-                                        </div>
-                                    </li>
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Research Focus</div>
-                                            <span class="experiment-detail-text">
-                                                Item selection and purchase-related decisions.
-                                            </span>
-                                        </div>
-                                    </li>
-                                {# {% elif s.name == 'apps_investment' %} #}
-                                {# {% elif s.name == 'apps_donation_with_rank' %} #}
-                                {# {% elif s.name == 'apps_algebraic' %} #}
-                                {# {% elif s.name == 'apps_decoding' %} #}
-                                {# {% elif s.name == 'apps_slot_machine' %} #}
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-bullseye"></i>
+                                        <div><strong>Objective:</strong> <span>Explore choices and actions in an interactive shopping simulation.</span></div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-list-check"></i>
+                                        <div><strong>Task Type:</strong> <span>Shopping and purchase-decision simulation.</span></div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="fa-solid fa-microscope"></i>
+                                        <div><strong>Focus:</strong> <span>Item selection and purchase-related decisions.</span></div>
+                                    </div>
                                 {% else %}
-                                    <li class="list-group-item d-flex justify-content-between align-items-start
-                                        p-0 py-2">
-                                        <div class="ms-2 me-auto">
-                                            <div class="fw-bold experiment-detail-head">Experiment Overview</div>
-                                            <span class="experiment-detail-text">
-                                                Explore this research application through its registered
-                                                oTree demo session.
-                                            </span>
-                                        </div>
-                                    </li>
+                                    <div class="detail-row">
+                                        <i class="fa-regular fa-compass"></i>
+                                        <div><strong>Overview:</strong> <span>Explore this research application through its registered oTree demo session.</span></div>
+                                    </div>
                                 {% endif %}
-                            </ul>
+                            </div>
                         </div>
-                        <div class="card-footer bg-white">
-                            <a class="btn btn-success bg-gradient d-flex flex-row justify-content-between
-                                align-items-center w-100 mb-3" href="{{ s.url }}">
-                                <span>Run Demo</span>
-                                <i class="fa-solid fa-circle-play fs-5"></i>
+
+                        <!-- Card Footer -->
+                        <div class="experiment-card-footer">
+                            <a class="btn-run-demo" href="{{ s.url }}">
+                                <span>Run Demo Session</span>
+                                <i class="fa-solid fa-arrow-right"></i>
                             </a>
-                            <div class="d-flex flex-row justify-content-between align-items-center">
-                                <div class="d-flex flex-row align-items-center">
-                                    <span class="text-light py-2 px-3 me-2 rounded-3 fw-bold fs-5"
-                                         style="background: var(--dasw-navy)">
-                                        D
-                                    </span>
-                                    <div class="d-flex flex-column">
-                                        <strong style="font-size: 14px;">DASW Project</strong>
-                                        <span style="font-size: 12px;">Experimental Research Applications</span>
-                                    </div>
+
+                            <div class="card-secondary-actions">
+                                <button type="button" class="btn-card-secondary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#documentationModal-{{ s.name }}">
+                                    <i class="fa-regular fa-file-lines"></i>
+                                    <span>Documentation</span>
+                                </button>
+                                <button type="button" class="btn-card-secondary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#patchModal-{{ s.name }}">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                    <span>Patch History</span>
+                                </button>
+                            </div>
+
+                            <div class="card-brand-strip">
+                                <div class="d-flex align-items-center">
+                                    <span class="brand-monogram">D</span>
+                                    <strong style="color: var(--dasw-navy); font-weight: 600;">DASW Project</strong>
                                 </div>
-                                <div class="d-flex flex-column">
-                                    <span class="text-end" style="font-size: 11px;">Research &amp; Development</span>
-                                    <span class="text-end" style="font-size: 11px;">Built with oTree</span>
-                                </div>
+                                <span>Built with oTree</span>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
             {% endfor %}
         </div>
+
+        <footer class="demo-page-footer">
+            <strong>DASW Project</strong> &middot; Experimental Research Applications &middot; Powered by oTree
+        </footer>
     </div>
+
+    <!-- Modals (rendered outside .experiment-grid for clean layout and stacking) -->
+    {% for s in session_info %}
+        <!-- Patch History Modal -->
+        <div class="modal fade demo-modal" id="patchModal-{{ s.name }}" tabindex="-1"
+             aria-labelledby="patchModalLabel-{{ s.name }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title" id="patchModalLabel-{{ s.name }}">
+                                <i class="fa-solid fa-clock-rotate-left text-primary"></i>
+                                <span>Patch History</span>
+                            </h5>
+                            <div class="modal-subtitle">{{ s.display_name }} &middot; <code>{{ s.name }}</code></div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        {% if s.name == 'apps_algebraic' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 15, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Development)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Development Started</div>
+                                        <p class="patch-timeline-text">
+                                            Initial development of the RET Basic Algebraic application.
+                                            Features and functionality may change during development.
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 21, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Development)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Development Completed</div>
+                                        <p class="patch-timeline-text">
+                                            RET Basic Algebraic development has been completed.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% elif s.name == 'poor_assistance' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 19, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration in-queue</div>
+                                        <p class="patch-timeline-text">
+                                            Initial real experiment integration of Poor Assistance.
+                                            Integration process in-queue.
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 23, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration started</div>
+                                        <p class="patch-timeline-text">
+                                            Initial real experiment integration of Poor Assistance.
+                                            Features and functionality may change during integration.
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 23, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration completed</div>
+                                        <p class="patch-timeline-text">
+                                            Poor Assistance experiment integration has been completed.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% elif s.name == 'moral_environments' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 19, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration in-queue</div>
+                                        <p class="patch-timeline-text">
+                                            Initial real experiment integration of Moral Environments.
+                                            Integration process in-queue.
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 23, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration started</div>
+                                        <p class="patch-timeline-text">
+                                            Initial real experiment integration of Moral Environments.
+                                            Features and functionality may change during integration.
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 23, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration completed</div>
+                                        <p class="patch-timeline-text">
+                                            Moral Environments experiment integration has been completed.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% elif s.name == 'donation' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 19, 2026</span>
+                                            <span class="status-pill status-integration-process">
+                                                <span class="status-dot"></span>In-Process (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration in-queue</div>
+                                        <p class="patch-timeline-text">
+                                            Initial real experiment integration of Donation.
+                                            Integration process in-queue.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% elif s.name == 'digital_payment' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 19, 2026</span>
+                                            <span class="status-pill status-integration-process">
+                                                <span class="status-dot"></span>In-Process (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration in-queue</div>
+                                        <p class="patch-timeline-text">
+                                            Initial real experiment integration of Digital Payment.
+                                            Integration process in-queue.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% elif s.name == 'tax_evasion' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 19, 2026</span>
+                                            <span class="status-pill status-integration-process">
+                                                <span class="status-dot"></span>In-Process (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration in-queue</div>
+                                        <p class="patch-timeline-text">
+                                            Initial real experiment integration of Tax Evasion.
+                                            Integration process in-queue.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% elif s.name == 'alabama_project' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 19, 2026</span>
+                                            <span class="status-pill status-integration-process">
+                                                <span class="status-dot"></span>In-Process (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Integration in-queue</div>
+                                        <p class="patch-timeline-text">
+                                            Initial real experiment integration of Alabama Project.
+                                            Integration process in-queue.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% elif s.name == 'templates_style' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 19, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Development)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Development in-queue</div>
+                                        <p class="patch-timeline-text">
+                                            Initial development of Custom Templates.
+                                            Features and functionality may change during development.
+                                        </p>
+                                    </div>
+                                </li>
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 21, 2026</span>
+                                            <span class="status-pill status-complete">
+                                                <span class="status-dot"></span>Completed (Development)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Development Completed</div>
+                                        <p class="patch-timeline-text">
+                                            Custom Templates development has been completed.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fa-regular fa-clipboard text-muted mb-3 fs-1"></i>
+                                <h6 class="fw-bold">No Update History</h6>
+                                <p class="text-muted m-0" style="font-size: 0.9rem;">
+                                    No patch notes have been recorded for this application yet.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation Modal -->
+        <div class="modal fade demo-modal" id="documentationModal-{{ s.name }}" tabindex="-1"
+             aria-labelledby="documentationModalLabel-{{ s.name }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title" id="documentationModalLabel-{{ s.name }}">
+                                <i class="fa-regular fa-file-lines text-primary"></i>
+                                <span>Documentation</span>
+                            </h5>
+                            <div class="modal-subtitle">{{ s.display_name }} &middot; <code>{{ s.name }}</code></div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        {% if s.name == 'apps_algebraic' %}
+                            <ul class="patch-timeline">
+                                <li class="patch-timeline-item">
+                                    <div class="patch-timeline-card">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <span class="patch-timeline-date">October 15, 2026</span>
+                                            <span class="status-pill status-process">
+                                                <span class="status-dot"></span>In-Process (Integration)
+                                            </span>
+                                        </div>
+                                        <div class="patch-timeline-title">Development Started</div>
+                                        <p class="patch-timeline-text">
+                                            Initial development of the Algebraic experiment application.
+                                            Features and functionality may change during development.
+                                        </p>
+                                    </div>
+                                </li>
+                            </ul>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fa-regular fa-file-lines text-muted mb-3 fs-1"></i>
+                                <h6 class="fw-bold">No Documentation</h6>
+                                <p class="text-muted m-0" style="font-size: 0.9rem;">
+                                    No documentation has been recorded for this application yet.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
 {% endblock %}
 
 {% block scripts %}

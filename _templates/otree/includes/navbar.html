@@ -1,0 +1,73 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark dasw-navbar" id="top_menu">
+    <div class="container" style="max-width: 1240px;">
+        <a class="navbar-brand" href="/">
+            <span>DASW Lab</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="navbar-collapse collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto gap-1 mt-2 mt-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'DemoIndex' %}">
+                        <i class="fa-solid fa-flask me-1"></i><span>Demo</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'Sessions' %}">
+                        <i class="fa-solid fa-layer-group me-1"></i><span>Sessions</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'Rooms' %}">
+                        <i class="fa-solid fa-door-open me-1"></i><span>Rooms</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'ExportIndex' %}">
+                        <i class="fa-solid fa-database me-1"></i><span>Data</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'ServerCheck' %}">
+                        <i class="fa-solid fa-shield-halved me-1"></i><span>Server Check</span>
+                    </a>
+                </li>
+            </ul>
+            {% if view._is_logged_in() %}
+                <ul class="navbar-nav mt-2 mt-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link dasw-nav-logout" href="{% url 'Logout' %}">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i><span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+<script>
+    (function () {
+        var path = window.location.pathname.toLowerCase();
+        var links = document.querySelectorAll('#top_menu .nav-link[href]');
+        links.forEach(function (link) {
+            var href = link.getAttribute('href').toLowerCase();
+            if (!href || href === '/') return;
+            var isMatch = path === href || path.startsWith(href + '/');
+            if (!isMatch && href.indexOf('/sessions') !== -1 && (path.indexOf('/create_session') === 0 || path.indexOf('/session/') === 0)) {
+                isMatch = true;
+            }
+            if (!isMatch && href.indexOf('/rooms') !== -1 && path.indexOf('/room') === 0) {
+                isMatch = true;
+            }
+            if (isMatch) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+            }
+        });
+    })();
+</script>

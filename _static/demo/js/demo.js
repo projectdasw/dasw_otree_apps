@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', function () {
     let activeCategory = 'all';
     const searchInput = document.getElementById('search-input');
@@ -7,61 +6,92 @@ document.addEventListener('DOMContentLoaded', function () {
     const activeFilterSummary = document.getElementById('active-filter-summary');
     const resultsCount = document.getElementById('results-count');
     const resetButton = document.getElementById('reset-filter');
+    const emptyResetButton = document.getElementById('empty-reset-filter');
     const experimentGrid = document.querySelector('.experiment-grid');
+    const noResults = document.querySelector('.no-results');
+
+    const statTotal = document.getElementById('stat-total');
+    const statReady = document.getElementById('stat-ready');
+    const statProgress = document.getElementById('stat-progress');
 
     if (!searchInput || !categoryFilter || !resultsCount || !experimentGrid) {
         return;
     }
 
-    const cards = Array.from(experimentGrid.querySelectorAll('.experiment-grid, .col')
-        ).filter(function (card) {
-            return card.querySelector('.card');
-        });
+    const cards = Array.from(experimentGrid.querySelectorAll(':scope > .col'));
 
-    const noResults = document.querySelector('.no-results');
-    noResults.hidden = true;
+    if (noResults) {
+        noResults.hidden = true;
+    }
 
-    function updateCategoryCounts() {
-        const counts = {all: cards.length};
+    function getCardCategory(card) {
+        const el = card.querySelector('[data-category]');
+        return (el ? el.dataset.category : 'research-experiment').trim();
+    }
+
+    function getCardStatus(card) {
+        const el = card.querySelector('[data-status]');
+        return el ? el.dataset.status.trim() : '';
+    }
+
+    function updateStatsAndCounts() {
+        const counts = { all: cards.length };
+        let readyCount = 0;
+        let progressCount = 0;
+
         cards.forEach(function (card) {
-            const category = (card.querySelector('[data-category]')?.dataset.category
-                || 'research-experiment').trim().replace(/\s+/g, '');
+            const category = getCardCategory(card);
+            const status = getCardStatus(card);
 
             counts[category] = (counts[category] || 0) + 1;
+
+            if (status.endsWith('-complete')) {
+                readyCount++;
+            } else if (status.endsWith('-process')) {
+                progressCount++;
+            }
         });
 
         document.querySelectorAll('[data-category-count]').forEach(function (badge) {
             const category = badge.dataset.categoryCount;
-            badge.textContent = '(' + (counts[category] || 0) + ')';
+            badge.textContent = counts[category] || 0;
         });
+
+        if (statTotal) statTotal.textContent = cards.length;
+        if (statReady) statReady.textContent = readyCount;
+        if (statProgress) statProgress.textContent = progressCount;
     }
 
     function filterExperiments() {
         const keyword = searchInput.value.trim().toLowerCase();
-        const selectedCategory = categoryFilter.value;
+        const selectedStatus = categoryFilter.value;
         let visibleCount = 0;
 
         cards.forEach(function (card) {
             const searchableText = card.textContent.toLowerCase();
-            const category = (card.querySelector('[data-category]')?.dataset.category
-                || 'research-experiment').trim().replace(/\s+/g, '');
-            const statusElement = card.querySelector('[data-status]');
-            const status = statusElement ? statusElement.dataset.status.trim() : '';
-            const matchesKeyword = searchableText.includes(keyword);
-            const matchesStatus = selectedCategory === 'all' || category === selectedCategory
-                || status === selectedCategory;
+            const category = getCardCategory(card);
+            const status = getCardStatus(card);
+
+            const matchesKeyword = !keyword || searchableText.includes(keyword);
+            const matchesStatus = selectedStatus === 'all' || status === selectedStatus;
             const matchesAppCategory = activeCategory === 'all' || category === activeCategory;
             const isVisible = matchesKeyword && matchesStatus && matchesAppCategory;
 
             card.hidden = !isVisible;
-
             if (isVisible) {
                 visibleCount++;
             }
         });
 
-        noResults.hidden = visibleCount > 0;
-        resultsCount.textContent = 'Showing ' + visibleCount + ' of ' + cards.length + ' experiments';
+        if (noResults) {
+            noResults.hidden = visibleCount > 0;
+        }
+
+        if (visibleCount === cards.length) {
+            resultsCount.textContent = 'Showing all ' + cards.length + ' experiments';
+        } else {
+            resultsCount.textContent = 'Showing ' + visibleCount + ' of ' + cards.length + ' experiments';
+        }
     }
 
     function updateActiveFilters() {
@@ -73,10 +103,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const hasKeyword = keyword !== '';
         const hasActiveFilter = hasStatusFilter || hasCategoryFilter || hasKeyword;
 
-        // Tombol reset hanya muncul jika ada filter aktif
-        resetButton.hidden = !hasActiveFilter;
+        if (resetButton) {
+            resetButton.hidden = !hasActiveFilter;
+        }
 
-        // Sembunyikan ringkasan jika tidak ada filter aktif
+        if (!activeFilterSummary) {
+            return;
+        }
+
         activeFilterSummary.hidden = !hasActiveFilter;
         activeFilterSummary.replaceChildren();
 
@@ -84,40 +118,43 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const heading = document.createElement('span');
-        heading.className = 'text-muted small';
-        heading.textContent = 'Active filters:';
-        activeFilterSummary.appendChild(heading);
-
         function addFilterLabel(label) {
             const badge = document.createElement('span');
-            badge.className = 'badge text-bg-light border text-dark';
+            badge.className = 'badge rounded-pill text-bg-light border text-dark fw-normal';
             badge.textContent = label;
             activeFilterSummary.appendChild(badge);
         }
 
         if (hasCategoryFilter) {
-        const badge = document.querySelector(
-            `[data-category-filter="${selectedCategory}"]`
-        );
+            const badge = document.querySelector(`[data-category-filter="${selectedCategory}"]`);
+            const labelEl = badge ? badge.querySelector('.category-label') : null;
+            addFilterLabel('Category: ' + (labelEl ? labelEl.textContent.trim() : selectedCategory));
+        }
 
-        addFilterLabel('Category: ' + (badge?.textContent.trim().replace(/\(\d+\)/, '').trim()
-                || selectedCategory));
+        if (hasStatusFilter && categoryFilter.selectedOptions[0]) {
+            addFilterLabel('Status: ' + categoryFilter.selectedOptions[0].textContent.trim());
+        }
+
+        if (hasKeyword) {
+            addFilterLabel('Search: "' + keyword + '"');
+        }
     }
 
-    if (hasStatusFilter) {
-        const selectedOption =
-            categoryFilter.selectedOptions[0];
+    function resetAllFilters() {
+        searchInput.value = '';
+        categoryFilter.value = 'all';
+        activeCategory = 'all';
 
-        addFilterLabel(
-            'Status: ' + selectedOption.textContent.trim()
-        );
-    }
+        categoryBadges.forEach(function (badge) {
+            const isActive = badge.dataset.categoryFilter === 'all';
+            badge.classList.toggle('active', isActive);
+            badge.setAttribute('aria-pressed', String(isActive));
+        });
 
-    if (hasKeyword) {
-        addFilterLabel('Search: ' + keyword);
+        filterExperiments();
+        updateActiveFilters();
+        searchInput.focus();
     }
-}
 
     categoryBadges.forEach(function (badge) {
         badge.addEventListener('click', function () {
@@ -144,24 +181,29 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     if (resetButton) {
-        resetButton.addEventListener('click', function () {
-            searchInput.value = '';
-            categoryFilter.value = 'all';
-            activeCategory = 'all';
-
-            categoryBadges.forEach(function (badge) {
-                const isActive = badge.dataset.categoryFilter === 'all';
-                badge.classList.toggle('active', isActive);
-                badge.setAttribute('aria-pressed', String(isActive));
-            });
-
-            filterExperiments();
-            updateActiveFilters();
-            searchInput.focus();
-        });
+        resetButton.addEventListener('click', resetAllFilters);
     }
 
-    updateCategoryCounts();
+    if (emptyResetButton) {
+        emptyResetButton.addEventListener('click', resetAllFilters);
+    }
+
+    // Keyboard shortcuts: "/" focuses search, "Escape" clears search
+    document.addEventListener('keydown', function (e) {
+        const tag = (e.target.tagName || '').toLowerCase();
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+        if (e.key === '/' && !isTyping) {
+            e.preventDefault();
+            searchInput.focus();
+        } else if (e.key === 'Escape' && document.activeElement === searchInput && searchInput.value) {
+            searchInput.value = '';
+            filterExperiments();
+            updateActiveFilters();
+        }
+    });
+
+    updateStatsAndCounts();
     filterExperiments();
     updateActiveFilters();
 });

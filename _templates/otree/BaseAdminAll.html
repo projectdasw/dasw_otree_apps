@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block head_title %}{% endblock %} | oTree Admin</title>
+    {% block internal_styles %}
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{% static 'bootstrap5/css/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'otree/css/theme2.css' %}">
+        <script src="{% static 'otree/js/jquery-3.2.1.min.js' %}"></script>
+    {% endblock %}
+    <script src="{% static 'otree/js/reconnecting-websocket-iife.min.js' %}"></script>
+    <script src="{% static 'otree/js/common_admin.js' %}"></script>
+    {# DASW Global Admin Theme (loaded last to override theme2.css & table.css across ALL admin pages) #}
+    <link rel="stylesheet" href="{% static 'global/node_modules/@fortawesome/fontawesome-free/css/all.css' %}">
+    <link rel="stylesheet" href="{% static 'admin_theme/css/dasw_admin.css' %}">
+</head>
+<body>
+{% block body_main %}{% endblock %}
+
+{% block internal_scripts %}
+    <script src="{% static 'bootstrap5/js/bootstrap.bundle.min.js' %}"></script>
+{% endblock %}
+{% block scripts %}{% endblock %}
+<script src="{% static 'admin_theme/js/dasw_admin.js' %}"></script>
+</body>
+</html>

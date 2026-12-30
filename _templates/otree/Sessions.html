@@ -1,0 +1,234 @@
+{% extends "otree/BaseAdminRegular.html" %}
+
+{% block head_title %}{% if is_archive %}Archived {% endif %}Sessions{% endblock %}
+{% block title %}{% if is_archive %}Archived {% endif %}Sessions{% endblock %}
+
+{% block content %}
+  {{ super() }}
+
+  <!-- Top Action Toolbar -->
+  <div class="admin-toolbar-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <form action="{% url 'CreateSession' %}" class="m-0">
+          <div class="btn-group">
+            <button class="btn btn-primary px-3">
+              <i class="fa-solid fa-plus me-1"></i> Create new session
+            </button>
+            <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="visually-hidden">Toggle Dropdown</span>
+            </button>
+            <div class="dropdown-menu shadow-sm border" role="menu">
+              <a class="dropdown-item" href="{% url 'CreateSession' %}?is_mturk=1">
+                <i class="fa-brands fa-amazon me-2 text-muted"></i>For MTurk
+              </a>
+            </div>
+          </div>
+        </form>
+
+        {% if is_archive %}
+          <a href="{% url 'Sessions' %}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to active sessions
+          </a>
+        {% elif archived_sessions_exist %}
+          <a href="?archived=1" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-box-archive me-1"></i> Archived sessions
+          </a>
+        {% endif %}
+      </div>
+
+      {% if sessions %}
+        <span class="admin-count-pill">
+          <i class="fa-solid fa-layer-group me-1"></i>
+          {{ sessions|length }} {% if is_archive %}archived{% else %}active{% endif %}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if sessions %}
+    <form id="delete-archive-form" method="post">
+      {% csrf_token %}
+      <div class="admin-table-card">
+        <!-- Bulk Actions Header -->
+        <div class="admin-table-toolbar">
+          <span class="small text-muted fw-semibold">
+            <i class="fa-regular fa-square-check me-1"></i>Select rows for bulk actions
+          </span>
+          <div class="d-flex align-items-center gap-2">
+            <button type="submit"
+                    class="action-on-selected-sessions btn btn-outline-secondary btn-sm"
+                    disabled formaction="{% url 'ToggleArchivedSessions' %}">
+              <i class="fa-solid {% if is_archive %}fa-rotate-left{% else %}fa-box-archive{% endif %} me-1"></i>
+              {% if is_archive %}Un-Archive{% else %}Archive{% endif %}
+            </button>
+            <button type="button"
+                    class="action-on-selected-sessions btn btn-outline-danger btn-sm"
+                    id="btn-delete-sessions"
+                    disabled>
+              <i class="fa-regular fa-trash-can me-1"></i> Delete
+            </button>
+            <progress id="delete-session-wait" style="display:none; width: 90px;"></progress>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 44px;" class="text-center">
+                  <input class="form-check-input" name="checkAll" type="checkbox" value="" aria-label="Select all sessions">
+                </th>
+                <th>Code</th>
+                <th>Size</th>
+                <th>Config</th>
+                <th>Created</th>
+                <th>Label</th>
+                <th class="text-end">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for s in sessions %}
+              <tr {% if s.archived %}class="hidden"{% endif %}>
+                <td class="text-center">
+                  <input class="form-check-input" name="session" type="checkbox" value="{{ s.code }}" aria-label="Select session {{ s.code }}">
+                </td>
+                <td>
+                  <a href="{% url 'SessionStartLinks' s.code %}" class="session-code-link">
+                    <i class="fa-solid fa-arrow-up-right-from-square me-1" style="font-size: 0.7rem;"></i>{{ s.code }}
+                  </a>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border fw-semibold">
+                    <i class="fa-regular fa-user me-1 text-muted"></i>{{ s.num_participants }}
+                  </span>
+                </td>
+                <td><code>{{ s.config.name }}</code></td>
+                <td class="created-date text-muted small" data-timestamp="{{ s._created }}"></td>
+                <td>{% if s.label %}{{ s.label }}{% else %}<span class="text-muted small">&mdash;</span>{% endif %}</td>
+                <td class="text-end">
+                  {% if s.mturk_is_active() %}
+                    <a href="{% url 'MTurkCreateHIT' s.code %}"
+                       class="btn btn-sm btn-success" role="button">
+                      <i class="fa-solid fa-circle-dot me-1"></i>MTurk Live
+                    </a>
+                  {% else %}
+                    <a href="{% url 'SessionStartLinks' s.code %}"
+                       class="btn btn-sm btn-outline-secondary">
+                      Open
+                    </a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </form>
+  {% else %}
+    <div class="admin-empty-state">
+      <div class="admin-empty-icon">
+        <i class="fa-solid fa-layer-group"></i>
+      </div>
+      <h5 class="fw-bold mb-1">
+        {% if is_archive %}No archived sessions{% else %}No active sessions yet{% endif %}
+      </h5>
+      <p class="text-muted mb-3" style="font-size: 0.9rem;">
+        {% if is_archive %}
+          Sessions you archive will appear here for future reference.
+        {% else %}
+          Create a new session to generate participant links and monitor live experiments.
+        {% endif %}
+      </p>
+      {% if not is_archive %}
+        <a href="{% url 'CreateSession' %}" class="btn btn-primary px-4">
+          <i class="fa-solid fa-plus me-1"></i> Create new session
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% include "otree/includes/messages.html" %}
+{% endblock %}
+
+{% block internal_scripts %}
+  {{ super() }}
+  <script>
+
+      /*
+      ****************************
+      ****************************
+      Code for "checkAll" checkbox
+      in the header
+      ****************************
+      ****************************
+      */
+      $(function () {
+          checkFunction('session', 'checkAll');
+      });
+
+      function checkFunction(checkName, checkAllName) {
+// code for "checkAll" checkbox
+          $('input[name=' + checkAllName + ']:visible').click(function () {
+              $('input[name=' + checkName + ']:visible').prop('checked', $(this).prop('checked')).trigger("change")
+          });
+// if all checkboxes are selected check also "checkAll" checkbox
+          $('input[name=' + checkName + ']').change(function () {
+              var check = ($("input[name=" + checkName + "]:checked:visible").length == $("input[name=" + checkName + "]:visible").length);
+              $("input[name=" + checkAllName + "]:visible").prop('checked', check);
+          })
+      }
+
+      $(function () {
+          $('input[name=session]').change(function () {
+              var actionButtons = $('.action-on-selected-sessions');
+              var numCheckedSessions = $('input[name=session]:checked').length;
+              if (numCheckedSessions === 0) {
+                  actionButtons.attr('disabled', true);
+              } else {
+                  actionButtons.attr('disabled', false);
+              }
+          })
+
+          let socket = makeReconnectingWebSocket("/delete_sessions");
+          let progressDiv = $('#delete-session-wait');
+
+          let $btnConfirmDelete = $('#btn-delete-sessions');
+
+          $btnConfirmDelete.click(function (e) {
+              $btnConfirmDelete.prop('disabled', true);
+              progressDiv.show();
+
+              let ary = $('#delete-archive-form').serializeArray();
+              let session_codes = [];
+              for (let entry of ary) {
+                  if (entry.name === 'session') {
+                      session_codes.push(entry.value);
+                  }
+              }
+              socket.send(JSON.stringify(session_codes));
+              e.preventDefault();
+          });
+
+          socket.onmessage = function (message) {
+              location.reload();
+          }
+
+      });
+
+      // Format timestamps as YYYY-MM-DD HH:MM in user's timezone
+      document.querySelectorAll('.created-date').forEach(function(el) {
+          let timestamp = parseInt(el.dataset.timestamp);
+          let date = new Date(timestamp * 1000);
+          let year = date.getFullYear();
+          let month = String(date.getMonth() + 1).padStart(2, '0');
+          let day = String(date.getDate()).padStart(2, '0');
+          let hours = String(date.getHours()).padStart(2, '0');
+          let minutes = String(date.getMinutes()).padStart(2, '0');
+          el.textContent = `${year}-${month}-${day} ${hours}:${minutes}`;
+      });
+
+  </script>
+
+{% endblock %}
