@@ -125,7 +125,13 @@
             searchWrap.innerHTML =
                 '<i class="fa-solid fa-magnifying-glass"></i>' +
                 '<input type="search" class="form-control form-control-sm" placeholder="Filter by code, config, or label..." aria-label="Filter sessions">';
-            toolbar.insertBefore(searchWrap, toolbar.children[1] || null);
+            var actionsGroup = toolbar.querySelector('.d-flex.align-items-center');
+            if (actionsGroup) {
+                actionsGroup.classList.add('flex-wrap');
+                actionsGroup.insertBefore(searchWrap, actionsGroup.firstChild);
+            } else {
+                toolbar.insertBefore(searchWrap, toolbar.children[1] || null);
+            }
 
             var input = searchWrap.querySelector('input');
             input.addEventListener('input', function () {
