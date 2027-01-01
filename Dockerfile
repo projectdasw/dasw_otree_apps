@@ -17,4 +17,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["otree", "prodserver", "0.0.0.0:8000"]
+CMD ["python", "run_otree.py", "prodserver", "0.0.0.0:8000"]
