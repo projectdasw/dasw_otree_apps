@@ -1,32 +1,30 @@
-import hmac
-import os
-
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
+from status_manager.auth import get_authenticated_user, is_auth_configured
 from status_manager.db import (
     STATUS_LABELS,
     delete_patch,
     get_all_statuses,
     upsert_app_status,
 )
+from status_manager.views import dashboard_page, login_page, logout_view
 
 
-def _check_owner_key(request):
-    expected = os.environ.get('DASW_STATUS_KEY', '')
-    if not expected:
+def _require_admin_session(request):
+    if not is_auth_configured():
         return False, JSONResponse(
             {
                 'ok': False,
-                'error': 'DASW_STATUS_KEY belum diatur di environment (.env) server.',
+                'error': 'DASW_ADMIN_USERNAME dan DASW_ADMIN_PASSWORD belum diatur di environment (.env) server.',
             },
             status_code=503,
         )
-    provided = request.headers.get('X-DASW-Status-Key', '')
-    if not provided or not hmac.compare_digest(provided, expected):
+    user = get_authenticated_user(request)
+    if not user:
         return False, JSONResponse(
-            {'ok': False, 'error': 'Owner Key tidak valid. Hanya pemilik yang dapat mengubah status.'},
-            status_code=403,
+            {'ok': False, 'error': 'Silakan login terlebih dahulu di /status-admin/login.'},
+            status_code=401,
         )
     return True, None
 
@@ -39,15 +37,8 @@ async def api_get_statuses(request):
         return JSONResponse({'ok': False, 'error': str(exc)}, status_code=500)
 
 
-async def api_verify_key(request):
-    ok, err_response = _check_owner_key(request)
-    if not ok:
-        return err_response
-    return JSONResponse({'ok': True})
-
-
 async def api_update_status(request):
-    ok, err_response = _check_owner_key(request)
+    ok, err_response = _require_admin_session(request)
     if not ok:
         return err_response
 
@@ -81,7 +72,7 @@ async def api_update_status(request):
 
 
 async def api_delete_patch(request):
-    ok, err_response = _check_owner_key(request)
+    ok, err_response = _require_admin_session(request)
     if not ok:
         return err_response
 
@@ -96,8 +87,10 @@ async def api_delete_patch(request):
 
 
 url_patterns = [
+    Route('/status-admin/login', endpoint=login_page, methods=['GET', 'POST']),
+    Route('/status-admin/logout', endpoint=logout_view, methods=['GET', 'POST']),
+    Route('/status-admin', endpoint=dashboard_page, methods=['GET']),
     Route('/api/app-status', endpoint=api_get_statuses, methods=['GET']),
-    Route('/api/app-status/verify', endpoint=api_verify_key, methods=['POST']),
     Route('/api/app-status', endpoint=api_update_status, methods=['POST']),
     Route('/api/app-status/patch/{patch_id:int}', endpoint=api_delete_patch, methods=['DELETE']),
 ]

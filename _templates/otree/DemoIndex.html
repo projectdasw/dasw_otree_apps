@@ -134,11 +134,6 @@
                         <i class="fa-solid fa-rotate-left me-1"></i>
                         Reset Filters
                     </button>
-                    <button type="button" class="btn btn-outline-primary btn-sm btn-reset-filter"
-                            data-bs-toggle="modal" data-bs-target="#manageStatusModal" title="Owner only: Manage app statuses">
-                        <i class="fa-solid fa-lock me-1"></i>
-                        Manage Status
-                    </button>
                 </div>
             </div>
         </section>
@@ -691,101 +686,6 @@
         </div>
     {% endfor %}
 
-    <!-- Owner-only Manage Status Modal -->
-    <div class="modal fade demo-modal" id="manageStatusModal" tabindex="-1"
-         aria-labelledby="manageStatusModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div>
-                        <h5 class="modal-title" id="manageStatusModalLabel">
-                            <i class="fa-solid fa-shield-halved text-primary"></i>
-                            <span>Manage App Status</span>
-                        </h5>
-                        <div class="modal-subtitle">Database-backed &middot; Owner Key required to modify</div>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <!-- Unlock Step -->
-                    <div id="owner-unlock-panel">
-                        <p class="text-muted small mb-3">
-                            Enter your <code>DASW_STATUS_KEY</code> (from server <code>.env</code>) to unlock status editing.
-                            Other users can only view the demo page.
-                        </p>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
-                            <input type="password" class="form-control" id="owner-key-input" placeholder="Enter Owner Key..." autocomplete="off">
-                            <button type="button" class="btn btn-primary px-4" id="btn-unlock-owner">
-                                <i class="fa-solid fa-unlock me-1"></i>Unlock
-                            </button>
-                        </div>
-                        <div id="owner-unlock-error" class="text-danger small mt-2" hidden></div>
-                    </div>
-
-                    <!-- Editor Panel (shown after unlock) -->
-                    <div id="owner-editor-panel" hidden>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                <i class="fa-solid fa-lock-open me-1"></i>Owner mode unlocked
-                            </span>
-                            <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-lock-owner">
-                                <i class="fa-solid fa-lock me-1"></i>Lock
-                            </button>
-                        </div>
-
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold" for="status-app-select">Application</label>
-                                <select class="form-select" id="status-app-select">
-                                    {% for s in session_info %}
-                                        <option value="{{ s.name }}">{{ s.display_name }} ({{ s.name }})</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold" for="status-value-select">App Status</label>
-                                <select class="form-select" id="status-value-select">
-                                    <option value="">No status badge</option>
-                                    <option value="development-process">In-Process (Development)</option>
-                                    <option value="integration-process">In-Process (Integration)</option>
-                                    <option value="patch-process">In-Process (Patch)</option>
-                                    <option value="development-complete">Completed (Development)</option>
-                                    <option value="integration-complete">Completed (Integration)</option>
-                                    <option value="patch-complete">Completed (Patch)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="border rounded-3 p-3 bg-light mb-3">
-                            <div class="fw-semibold small mb-2">
-                                <i class="fa-solid fa-clock-rotate-left me-1 text-primary"></i>
-                                Add Patch History Note <span class="text-muted fw-normal">(optional)</span>
-                            </div>
-                            <div class="row g-2">
-                                <div class="col-md-7">
-                                    <input type="text" class="form-control form-control-sm" id="patch-title-input" placeholder="Title (e.g. Integration completed)">
-                                </div>
-                                <div class="col-md-5">
-                                    <input type="text" class="form-control form-control-sm" id="patch-date-input" placeholder="Date (blank = today)">
-                                </div>
-                                <div class="col-12">
-                                    <textarea class="form-control form-control-sm" id="patch-notes-input" rows="2" placeholder="Short description of what changed..."></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="d-flex justify-content-end gap-2">
-                            <button type="button" class="btn btn-primary px-4" id="btn-save-status">
-                                <i class="fa-solid fa-floppy-disk me-1"></i>Save Status
-                            </button>
-                        </div>
-                        <div id="owner-save-feedback" class="small mt-2" hidden></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 {% endblock %}
 
 {% block scripts %}
@@ -795,5 +695,5 @@
     <!-- Bootstrap Bundle -->
     <script src="{% static 'global/node_modules/bootstrap/dist/js/bootstrap.min.js' %}"></script>
     {# Custom oTree Demo Page JS #}
-    <script src="{% static 'demo/js/demo.js' %}?v=2"></script>
+    <script src="{% static 'demo/js/demo.js' %}?v=3"></script>
 {% endblock %}

@@ -34,7 +34,6 @@ document.addEventListener('DOMContentLoaded', function () {
         'patch-complete': 'Completed (Patch)',
     };
 
-    const OWNER_KEY_STORAGE = 'dasw_owner_status_key';
     let statusMap = {};
 
     function getCardAppName(card) {
@@ -99,14 +98,10 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const ownerKey = sessionStorage.getItem(OWNER_KEY_STORAGE) || '';
         const itemsHtml = patches.map(function (patch) {
             const st = patch.status || '';
             const pillHtml = st && STATUS_LABELS[st]
                 ? '<span class="status-pill ' + getStatusPillClass(st) + '"><span class="status-dot"></span>' + escapeHtml(STATUS_LABELS[st]) + '</span>'
-                : '';
-            const deleteBtnHtml = ownerKey
-                ? '<button type="button" class="btn btn-outline-danger btn-sm ms-2 btn-delete-patch" data-patch-id="' + patch.id + '" title="Delete patch note"><i class="fa-regular fa-trash-can"></i></button>'
                 : '';
 
             return (
@@ -114,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     '<div class="patch-timeline-card">' +
                         '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">' +
                             '<span class="patch-timeline-date">' + escapeHtml(patch.patch_date) + '</span>' +
-                            '<div class="d-flex align-items-center">' + pillHtml + deleteBtnHtml + '</div>' +
+                            '<div class="d-flex align-items-center">' + pillHtml + '</div>' +
                         '</div>' +
                         '<div class="patch-timeline-title">' + escapeHtml(patch.title) + '</div>' +
                         (patch.notes ? '<p class="patch-timeline-text">' + escapeHtml(patch.notes) + '</p>' : '') +
@@ -124,14 +119,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }).join('');
 
         body.innerHTML = '<ul class="patch-timeline">' + itemsHtml + '</ul>';
-
-        body.querySelectorAll('.btn-delete-patch').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                const patchId = btn.getAttribute('data-patch-id');
-                if (!patchId) return;
-                deletePatchEntry(patchId);
-            });
-        });
     }
 
     function applyStatusData(data) {
@@ -148,7 +135,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         updateStatsAndCounts();
         filterExperiments();
-        syncEditorStatusField();
     }
 
     function loadStatusesFromServer() {
@@ -289,191 +275,6 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput.focus();
     }
 
-    /* ----------------------------------------------------------
-       Owner-Only Status Manager Modal Logic
-       ---------------------------------------------------------- */
-    const unlockPanel = document.getElementById('owner-unlock-panel');
-    const editorPanel = document.getElementById('owner-editor-panel');
-    const ownerKeyInput = document.getElementById('owner-key-input');
-    const btnUnlock = document.getElementById('btn-unlock-owner');
-    const btnLock = document.getElementById('btn-lock-owner');
-    const unlockError = document.getElementById('owner-unlock-error');
-    const appSelect = document.getElementById('status-app-select');
-    const statusSelect = document.getElementById('status-value-select');
-    const patchTitleInput = document.getElementById('patch-title-input');
-    const patchDateInput = document.getElementById('patch-date-input');
-    const patchNotesInput = document.getElementById('patch-notes-input');
-    const btnSave = document.getElementById('btn-save-status');
-    const saveFeedback = document.getElementById('owner-save-feedback');
-
-    function notify(msg, type) {
-        if (window.daswToast) {
-            window.daswToast(msg, type);
-        }
-    }
-
-    function syncEditorStatusField() {
-        if (!appSelect || !statusSelect) return;
-        const appName = appSelect.value;
-        const entry = statusMap[appName];
-        statusSelect.value = entry ? (entry.status || '') : '';
-    }
-
-    function setUnlockedUI(unlocked) {
-        if (!unlockPanel || !editorPanel) return;
-        unlockPanel.hidden = unlocked;
-        editorPanel.hidden = !unlocked;
-        if (unlocked) {
-            syncEditorStatusField();
-            applyStatusData(statusMap);
-        }
-    }
-
-    function deletePatchEntry(patchId) {
-        const key = sessionStorage.getItem(OWNER_KEY_STORAGE) || '';
-        if (!key) {
-            notify('Unlock Owner Key first.', 'warning');
-            return;
-        }
-        fetch('/api/app-status/patch/' + encodeURIComponent(patchId), {
-            method: 'DELETE',
-            headers: { 'X-DASW-Status-Key': key },
-        })
-            .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, body: d }; }); })
-            .then(function (result) {
-                if (!result.ok || !result.body.ok) {
-                    notify(result.body.error || 'Failed to delete patch note.', 'danger');
-                    return;
-                }
-                applyStatusData(result.body.data);
-                notify('Patch note deleted.', 'success');
-            })
-            .catch(function () {
-                notify('Network error while deleting patch.', 'danger');
-            });
-    }
-
-    if (appSelect) {
-        appSelect.addEventListener('change', syncEditorStatusField);
-    }
-
-    if (btnUnlock && ownerKeyInput) {
-        function doUnlock() {
-            const key = ownerKeyInput.value.trim();
-            if (!key) {
-                if (unlockError) {
-                    unlockError.textContent = 'Please enter your Owner Key.';
-                    unlockError.hidden = false;
-                }
-                return;
-            }
-            if (unlockError) unlockError.hidden = true;
-            btnUnlock.disabled = true;
-
-            fetch('/api/app-status/verify', {
-                method: 'POST',
-                headers: { 'X-DASW-Status-Key': key },
-            })
-                .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, body: d }; }); })
-                .then(function (result) {
-                    if (!result.ok || !result.body.ok) {
-                        if (unlockError) {
-                            unlockError.textContent = result.body.error || 'Invalid Owner Key.';
-                            unlockError.hidden = false;
-                        }
-                        return;
-                    }
-                    sessionStorage.setItem(OWNER_KEY_STORAGE, key);
-                    ownerKeyInput.value = '';
-                    setUnlockedUI(true);
-                    notify('Owner mode unlocked.', 'success');
-                })
-                .catch(function () {
-                    if (unlockError) {
-                        unlockError.textContent = 'Could not reach /api/app-status/verify. Restart oTree server first.';
-                        unlockError.hidden = false;
-                    }
-                })
-                .finally(function () {
-                    btnUnlock.disabled = false;
-                });
-        }
-
-        btnUnlock.addEventListener('click', doUnlock);
-        ownerKeyInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') doUnlock();
-        });
-    }
-
-    if (btnLock) {
-        btnLock.addEventListener('click', function () {
-            sessionStorage.removeItem(OWNER_KEY_STORAGE);
-            setUnlockedUI(false);
-            applyStatusData(statusMap);
-            notify('Owner mode locked.', 'info');
-        });
-    }
-
-    if (btnSave) {
-        btnSave.addEventListener('click', function () {
-            const key = sessionStorage.getItem(OWNER_KEY_STORAGE) || '';
-            if (!key) {
-                setUnlockedUI(false);
-                return;
-            }
-            const payload = {
-                app_name: appSelect.value,
-                status: statusSelect.value,
-                patch_title: patchTitleInput ? patchTitleInput.value.trim() : '',
-                patch_date: patchDateInput ? patchDateInput.value.trim() : '',
-                patch_notes: patchNotesInput ? patchNotesInput.value.trim() : '',
-            };
-
-            btnSave.disabled = true;
-            if (saveFeedback) saveFeedback.hidden = true;
-
-            fetch('/api/app-status', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-DASW-Status-Key': key,
-                },
-                body: JSON.stringify(payload),
-            })
-                .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, body: d }; }); })
-                .then(function (result) {
-                    if (!result.ok || !result.body.ok) {
-                        if (saveFeedback) {
-                            saveFeedback.className = 'small mt-2 text-danger';
-                            saveFeedback.textContent = result.body.error || 'Failed to save status.';
-                            saveFeedback.hidden = false;
-                        }
-                        return;
-                    }
-                    if (patchTitleInput) patchTitleInput.value = '';
-                    if (patchDateInput) patchDateInput.value = '';
-                    if (patchNotesInput) patchNotesInput.value = '';
-                    if (saveFeedback) {
-                        saveFeedback.className = 'small mt-2 text-success';
-                        saveFeedback.textContent = 'Status saved to database.';
-                        saveFeedback.hidden = false;
-                    }
-                    applyStatusData(result.body.data);
-                    notify('Status updated for ' + payload.app_name, 'success');
-                })
-                .catch(function () {
-                    if (saveFeedback) {
-                        saveFeedback.className = 'small mt-2 text-danger';
-                        saveFeedback.textContent = 'Network error while saving status.';
-                        saveFeedback.hidden = false;
-                    }
-                })
-                .finally(function () {
-                    btnSave.disabled = false;
-                });
-        });
-    }
-
     categoryBadges.forEach(function (badge) {
         badge.addEventListener('click', function () {
             activeCategory = badge.dataset.categoryFilter;
@@ -519,10 +320,6 @@ document.addEventListener('DOMContentLoaded', function () {
             updateActiveFilters();
         }
     });
-
-    if (sessionStorage.getItem(OWNER_KEY_STORAGE)) {
-        setUnlockedUI(true);
-    }
 
     updateStatsAndCounts();
     filterExperiments();
