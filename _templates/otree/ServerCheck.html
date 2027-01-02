@@ -9,7 +9,25 @@
     Quick status overview of your oTree server environment and production readiness.
   </p>
 
-  <div class="row row-cols-1 row-cols-md-3 g-3">
+  <div class="row row-cols-1 row-cols-md-2 g-3">
+    <!-- oTree Version Check -->
+    <div class="col">
+      <div class="check-card check-ok">
+        <div class="check-card-head">
+          <div class="check-card-icon">
+            <i class="fa-solid fa-code-branch"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="check-card-title">oTree Version</h5>
+          </div>
+          <span class="check-status-pill pill-ok"><span class="dot"></span>Installed</span>
+        </div>
+        <p class="check-card-body">
+          Running oTree <code>{{ otree_version }}</code> (pinned in <code>requirements.txt</code>).
+        </p>
+      </div>
+    </div>
+
     <!-- Debug Mode Check -->
     <div class="col">
       <div class="check-card {% if debug %}check-danger{% else %}check-ok{% endif %}">

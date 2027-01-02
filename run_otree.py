@@ -22,7 +22,9 @@ def _load_dotenv():
 _load_dotenv()
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'settings')
 
+import otree
 import otree.urls
+import otree.views.admin as admin_views
 from status_manager.otree_extensions.urls import url_patterns
 
 _original_get_urlpatterns = otree.urls.get_urlpatterns
@@ -34,6 +36,18 @@ def _dasw_get_urlpatterns():
 
 otree.urls.get_urlpatterns = _dasw_get_urlpatterns
 otree.urls.routes = _dasw_get_urlpatterns()
+
+# Inject installed oTree version into ServerCheck context (removed in oTree 6.0.25)
+_original_server_check_context = admin_views.ServerCheck.get_context_data
+
+
+def _dasw_server_check_context(self, **kwargs):
+    ctx = _original_server_check_context(self, **kwargs)
+    ctx['otree_version'] = otree.__version__
+    return ctx
+
+
+admin_views.ServerCheck.get_context_data = _dasw_server_check_context
 
 
 def _patch_devserver_reloader():
