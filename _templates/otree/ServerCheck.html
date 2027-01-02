@@ -31,7 +31,7 @@
             You have the latest version of oTree (<code>{{ pypi_results.installed }}</code>).
           {% else %}
             You have oTree <code>{{ pypi_results.installed }}</code>.
-            The newest version is <code>{{ pypi_results.newest || "(unknown_pypi_connection_error)" }}</code>.
+            The newest version is <code>{% if pypi_results.newest %}{{ pypi_results.newest }}{% else %}(unknown_pypi_connection_error){% endif %}</code>.
           {% endif %}
         </p>
       </div>
