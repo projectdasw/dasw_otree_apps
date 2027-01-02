@@ -12,7 +12,7 @@
   <div class="row row-cols-1 row-cols-md-2 g-3">
     <!-- oTree Version Check -->
     <div class="col">
-      <div class="check-card {% if pypi_results.installed == pypi_results.newest %}check-ok{% else %}check-neutral{% endif %}">
+      <div class="check-card {% if pypi_results %}{% if pypi_results.installed == pypi_results.newest %}check-ok{% else %}check-neutral{% endif %}{% else %}check-neutral{% endif %}">
         <div class="check-card-head">
           <div class="check-card-icon">
             <i class="fa-solid fa-code-branch"></i>
@@ -20,18 +20,26 @@
           <div class="flex-grow-1">
             <h5 class="check-card-title">oTree Version</h5>
           </div>
-          {% if pypi_results.installed == pypi_results.newest %}
-            <span class="check-status-pill pill-ok"><span class="dot"></span>Up to date</span>
+          {% if pypi_results %}
+            {% if pypi_results.installed == pypi_results.newest %}
+              <span class="check-status-pill pill-ok"><span class="dot"></span>Up to date</span>
+            {% else %}
+              <span class="check-status-pill pill-neutral"><span class="dot"></span>Update check</span>
+            {% endif %}
           {% else %}
-            <span class="check-status-pill pill-neutral"><span class="dot"></span>Update check</span>
+            <span class="check-status-pill pill-neutral"><span class="dot"></span>Unavailable</span>
           {% endif %}
         </div>
         <p class="check-card-body">
-          {% if pypi_results.installed == pypi_results.newest %}
-            You have the latest version of oTree (<code>{{ pypi_results.installed }}</code>).
+          {% if pypi_results %}
+            {% if pypi_results.installed == pypi_results.newest %}
+              You have the latest version of oTree (<code>{{ pypi_results.installed }}</code>).
+            {% else %}
+              You have oTree <code>{{ pypi_results.installed }}</code>.
+              The newest version is <code>{% if pypi_results.newest %}{{ pypi_results.newest }}{% else %}(unknown_pypi_connection_error){% endif %}</code>.
+            {% endif %}
           {% else %}
-            You have oTree <code>{{ pypi_results.installed }}</code>.
-            The newest version is <code>{% if pypi_results.newest %}{{ pypi_results.newest }}{% else %}(unknown_pypi_connection_error){% endif %}</code>.
+            Could not check oTree version from PyPI (offline or timeout).
           {% endif %}
         </p>
       </div>
