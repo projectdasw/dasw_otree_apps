@@ -1,4 +1,5 @@
 import os
+import re
 import sqlite3
 from datetime import datetime, timezone
 
@@ -19,10 +20,33 @@ STATUS_LABELS = {
     'patch-complete': 'Completed (Patch)',
 }
 
+DEFAULT_CATEGORIES = [
+    {'slug': 'real-effort-task', 'label': 'Real Effort Task', 'icon': 'fa-solid fa-keyboard', 'sort_order': 1},
+    {'slug': 'research-experiment', 'label': 'Research Experiment', 'icon': 'fa-solid fa-flask-vial', 'sort_order': 2},
+    {'slug': 'shopping-simulation', 'label': 'Shopping Simulation', 'icon': 'fa-solid fa-cart-shopping', 'sort_order': 3},
+    {'slug': 'decision-making', 'label': 'Decision-Making', 'icon': 'fa-solid fa-scale-balanced', 'sort_order': 4},
+    {'slug': 'puzzle-problem-solving', 'label': 'Puzzle & Problem Solving', 'icon': 'fa-solid fa-puzzle-piece', 'sort_order': 5},
+    {'slug': 'style-templates', 'label': 'Custom Templates', 'icon': 'fa-solid fa-palette', 'sort_order': 6},
+]
+
+DEFAULT_APP_CATEGORIES = {
+    'apps_investment': 'decision-making',
+    'apps_donation_with_rank': 'decision-making',
+    'apps_transcription_continuous': 'real-effort-task',
+    'apps_transcription_exact': 'real-effort-task',
+    'apps_count_word': 'real-effort-task',
+    'apps_slot_machine': 'real-effort-task',
+    'apps_algebraic': 'real-effort-task',
+    'apps_decoding': 'real-effort-task',
+    'apps_shop_apps': 'shopping-simulation',
+    'templates_style': 'style-templates',
+}
+
 INITIAL_SEED = [
     {
         'app_name': 'apps_algebraic',
         'status': 'development-complete',
+        'category': 'real-effort-task',
         'patches': [
             {
                 'patch_date': 'October 15, 2026',
@@ -41,6 +65,7 @@ INITIAL_SEED = [
     {
         'app_name': 'poor_assistance',
         'status': 'integration-complete',
+        'category': 'research-experiment',
         'patches': [
             {
                 'patch_date': 'October 19, 2026',
@@ -65,6 +90,7 @@ INITIAL_SEED = [
     {
         'app_name': 'moral_environments',
         'status': 'integration-complete',
+        'category': 'research-experiment',
         'patches': [
             {
                 'patch_date': 'October 19, 2026',
@@ -89,6 +115,7 @@ INITIAL_SEED = [
     {
         'app_name': 'donation',
         'status': 'integration-process',
+        'category': 'research-experiment',
         'patches': [
             {
                 'patch_date': 'October 19, 2026',
@@ -101,6 +128,7 @@ INITIAL_SEED = [
     {
         'app_name': 'digital_payment',
         'status': 'integration-process',
+        'category': 'research-experiment',
         'patches': [
             {
                 'patch_date': 'October 19, 2026',
@@ -113,6 +141,7 @@ INITIAL_SEED = [
     {
         'app_name': 'tax_evasion',
         'status': 'integration-process',
+        'category': 'research-experiment',
         'patches': [
             {
                 'patch_date': 'October 19, 2026',
@@ -125,6 +154,7 @@ INITIAL_SEED = [
     {
         'app_name': 'alabama_project',
         'status': 'integration-process',
+        'category': 'research-experiment',
         'patches': [
             {
                 'patch_date': 'October 19, 2026',
@@ -137,6 +167,7 @@ INITIAL_SEED = [
     {
         'app_name': 'templates_style',
         'status': 'development-complete',
+        'category': 'style-templates',
         'patches': [
             {
                 'patch_date': 'October 19, 2026',
@@ -155,6 +186,15 @@ INITIAL_SEED = [
 ]
 
 _INITIALIZED = False
+
+
+def slugify_category(text: str) -> str:
+    slug = re.sub(r'[^a-z0-9]+', '-', str(text or '').strip().lower()).strip('-')
+    return slug[:60]
+
+
+def default_category_for_app(app_name: str) -> str:
+    return DEFAULT_APP_CATEGORIES.get(app_name, 'research-experiment')
 
 
 def _is_postgres():
@@ -186,7 +226,7 @@ def _now_iso():
 
 
 def init_db():
-    """Ensure tables exist and seed initial data if empty."""
+    """Ensure tables and columns exist and seed initial data if empty."""
     global _INITIALIZED
     if _INITIALIZED:
         return
@@ -194,11 +234,13 @@ def init_db():
     conn, backend = _get_connection()
     try:
         cur = conn.cursor()
+        p = _ph(backend)
         if backend == 'postgres':
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS dasw_app_status (
                     app_name VARCHAR(120) PRIMARY KEY,
                     status VARCHAR(60) NOT NULL DEFAULT '',
+                    category VARCHAR(80) NOT NULL DEFAULT '',
                     updated_at VARCHAR(40) NOT NULL
                 )
             """)
@@ -213,11 +255,27 @@ def init_db():
                     created_at VARCHAR(40) NOT NULL
                 )
             """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS dasw_app_categories (
+                    slug VARCHAR(80) PRIMARY KEY,
+                    label VARCHAR(120) NOT NULL,
+                    icon VARCHAR(80) NOT NULL DEFAULT 'fa-solid fa-folder',
+                    sort_order INTEGER NOT NULL DEFAULT 100
+                )
+            """)
+            # Auto-migrate existing tables missing the category column
+            cur.execute("""
+                SELECT column_name FROM information_schema.columns
+                WHERE table_name = 'dasw_app_status' AND column_name = 'category'
+            """)
+            if not cur.fetchone():
+                cur.execute("ALTER TABLE dasw_app_status ADD COLUMN category VARCHAR(80) NOT NULL DEFAULT ''")
         else:
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS dasw_app_status (
                     app_name TEXT PRIMARY KEY,
                     status TEXT NOT NULL DEFAULT '',
+                    category TEXT NOT NULL DEFAULT '',
                     updated_at TEXT NOT NULL
                 )
             """)
@@ -232,16 +290,39 @@ def init_db():
                     created_at TEXT NOT NULL
                 )
             """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS dasw_app_categories (
+                    slug TEXT PRIMARY KEY,
+                    label TEXT NOT NULL,
+                    icon TEXT NOT NULL DEFAULT 'fa-solid fa-folder',
+                    sort_order INTEGER NOT NULL DEFAULT 100
+                )
+            """)
+            # Auto-migrate existing tables missing the category column
+            cur.execute("PRAGMA table_info(dasw_app_status)")
+            cols = {row[1] for row in cur.fetchall()}
+            if 'category' not in cols:
+                cur.execute("ALTER TABLE dasw_app_status ADD COLUMN category TEXT NOT NULL DEFAULT ''")
 
+        # Seed default categories if table is empty
+        cur.execute("SELECT COUNT(*) FROM dasw_app_categories")
+        if cur.fetchone()[0] == 0:
+            for cat in DEFAULT_CATEGORIES:
+                cur.execute(
+                    f"""INSERT INTO dasw_app_categories (slug, label, icon, sort_order)
+                        VALUES ({p}, {p}, {p}, {p})""",
+                    (cat['slug'], cat['label'], cat['icon'], cat['sort_order']),
+                )
+
+        # Seed initial statuses if table is empty
         cur.execute("SELECT COUNT(*) FROM dasw_app_status")
-        count = cur.fetchone()[0]
-        if count == 0:
-            p = _ph(backend)
+        if cur.fetchone()[0] == 0:
             now = _now_iso()
             for item in INITIAL_SEED:
                 cur.execute(
-                    f"INSERT INTO dasw_app_status (app_name, status, updated_at) VALUES ({p}, {p}, {p})",
-                    (item['app_name'], item['status'], now),
+                    f"""INSERT INTO dasw_app_status (app_name, status, category, updated_at)
+                        VALUES ({p}, {p}, {p}, {p})""",
+                    (item['app_name'], item['status'], item['category'], now),
                 )
                 for patch in item['patches']:
                     cur.execute(
@@ -257,8 +338,102 @@ def init_db():
                             now,
                         ),
                     )
+        else:
+            # Backfill empty category values on existing rows
+            cur.execute("SELECT app_name, category FROM dasw_app_status")
+            for row in cur.fetchall():
+                app_name = row[0]
+                cat = (row[1] or '').strip()
+                if not cat:
+                    cur.execute(
+                        f"UPDATE dasw_app_status SET category = {p} WHERE app_name = {p}",
+                        (default_category_for_app(app_name), app_name),
+                    )
+
         conn.commit()
         _INITIALIZED = True
+    finally:
+        conn.close()
+
+
+def get_all_categories():
+    init_db()
+    conn, backend = _get_connection()
+    try:
+        if backend == 'postgres':
+            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        else:
+            cur = conn.cursor()
+
+        cur.execute(
+            "SELECT slug, label, icon, sort_order "
+            "FROM dasw_app_categories ORDER BY sort_order ASC, label ASC"
+        )
+        return [dict(row) for row in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def upsert_category(slug: str, label: str, icon: str = 'fa-solid fa-folder', sort_order=None):
+    init_db()
+    clean_slug = slugify_category(slug or label)
+    clean_label = str(label or '').strip()
+    clean_icon = str(icon or '').strip() or 'fa-solid fa-folder'
+
+    if not clean_slug or clean_slug == 'all':
+        raise ValueError('Slug kategori tidak valid atau memakai nama terlarang ("all").')
+    if not clean_label:
+        raise ValueError('Nama kategori wajib diisi.')
+
+    conn, backend = _get_connection()
+    try:
+        cur = conn.cursor()
+        p = _ph(backend)
+        if sort_order is None or str(sort_order).strip() == '':
+            cur.execute("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM dasw_app_categories")
+            order_val = int(cur.fetchone()[0])
+        else:
+            order_val = int(sort_order)
+
+        if backend == 'postgres':
+            cur.execute(
+                f"""INSERT INTO dasw_app_categories (slug, label, icon, sort_order)
+                    VALUES ({p}, {p}, {p}, {p})
+                    ON CONFLICT (slug)
+                    DO UPDATE SET label = EXCLUDED.label, icon = EXCLUDED.icon, sort_order = EXCLUDED.sort_order""",
+                (clean_slug, clean_label, clean_icon, order_val),
+            )
+        else:
+            cur.execute(
+                f"""INSERT INTO dasw_app_categories (slug, label, icon, sort_order)
+                    VALUES ({p}, {p}, {p}, {p})
+                    ON CONFLICT(slug)
+                    DO UPDATE SET label = excluded.label, icon = excluded.icon, sort_order = excluded.sort_order""",
+                (clean_slug, clean_label, clean_icon, order_val),
+            )
+        conn.commit()
+        return clean_slug
+    finally:
+        conn.close()
+
+
+def delete_category(slug: str):
+    init_db()
+    clean_slug = str(slug or '').strip()
+    conn, backend = _get_connection()
+    try:
+        cur = conn.cursor()
+        p = _ph(backend)
+        cur.execute(f"DELETE FROM dasw_app_categories WHERE slug = {p}", (clean_slug,))
+        deleted = cur.rowcount > 0
+        if deleted:
+            # Clear deleted category reference from apps so nothing points to a missing slug
+            cur.execute(
+                f"UPDATE dasw_app_status SET category = '' WHERE category = {p}",
+                (clean_slug,),
+            )
+        conn.commit()
+        return deleted
     finally:
         conn.close()
 
@@ -272,7 +447,7 @@ def get_all_statuses():
         else:
             cur = conn.cursor()
 
-        cur.execute("SELECT app_name, status, updated_at FROM dasw_app_status")
+        cur.execute("SELECT app_name, status, category, updated_at FROM dasw_app_status")
         status_rows = cur.fetchall()
 
         result = {}
@@ -280,6 +455,7 @@ def get_all_statuses():
             d = dict(row)
             result[d['app_name']] = {
                 'status': d['status'],
+                'category': d.get('category') or '',
                 'updated_at': d['updated_at'],
                 'patches': [],
             }
@@ -292,7 +468,12 @@ def get_all_statuses():
             d = dict(row)
             app = d['app_name']
             if app not in result:
-                result[app] = {'status': '', 'updated_at': d['created_at'], 'patches': []}
+                result[app] = {
+                    'status': '',
+                    'category': default_category_for_app(app),
+                    'updated_at': d['created_at'],
+                    'patches': [],
+                }
             result[app]['patches'].append({
                 'id': d['id'],
                 'patch_date': d['patch_date'],
@@ -307,7 +488,7 @@ def get_all_statuses():
         conn.close()
 
 
-def upsert_app_status(app_name, status, patch_title='', patch_date='', patch_notes=''):
+def upsert_app_status(app_name, status, patch_title='', patch_date='', patch_notes='', category=None):
     init_db()
     if status not in STATUS_LABELS:
         raise ValueError(f'Invalid status: {status}')
@@ -318,21 +499,31 @@ def upsert_app_status(app_name, status, patch_title='', patch_date='', patch_not
         p = _ph(backend)
         now = _now_iso()
 
+        if category is None:
+            cur.execute(
+                f"SELECT category FROM dasw_app_status WHERE app_name = {p}",
+                (app_name,),
+            )
+            existing = cur.fetchone()
+            cat_val = existing[0] if existing and existing[0] is not None else default_category_for_app(app_name)
+        else:
+            cat_val = str(category).strip()
+
         if backend == 'postgres':
             cur.execute(
-                f"""INSERT INTO dasw_app_status (app_name, status, updated_at)
-                    VALUES ({p}, {p}, {p})
+                f"""INSERT INTO dasw_app_status (app_name, status, category, updated_at)
+                    VALUES ({p}, {p}, {p}, {p})
                     ON CONFLICT (app_name)
-                    DO UPDATE SET status = EXCLUDED.status, updated_at = EXCLUDED.updated_at""",
-                (app_name, status, now),
+                    DO UPDATE SET status = EXCLUDED.status, category = EXCLUDED.category, updated_at = EXCLUDED.updated_at""",
+                (app_name, status, cat_val, now),
             )
         else:
             cur.execute(
-                f"""INSERT INTO dasw_app_status (app_name, status, updated_at)
-                    VALUES ({p}, {p}, {p})
+                f"""INSERT INTO dasw_app_status (app_name, status, category, updated_at)
+                    VALUES ({p}, {p}, {p}, {p})
                     ON CONFLICT(app_name)
-                    DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at""",
-                (app_name, status, now),
+                    DO UPDATE SET status = excluded.status, category = excluded.category, updated_at = excluded.updated_at""",
+                (app_name, status, cat_val, now),
             )
 
         if patch_title.strip():

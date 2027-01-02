@@ -2,7 +2,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let activeCategory = 'all';
     const searchInput = document.getElementById('search-input');
     const categoryFilter = document.getElementById('category-filter');
-    const categoryBadges = document.querySelectorAll('.category-filter-badge');
     const activeFilterSummary = document.getElementById('active-filter-summary');
     const resultsCount = document.getElementById('results-count');
     const resetButton = document.getElementById('reset-filter');
@@ -35,6 +34,12 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     let statusMap = {};
+    let categoryList = [];
+    let categoryMap = {};
+
+    function getCategoryBadges() {
+        return document.querySelectorAll('.category-filter-badge');
+    }
 
     function getCardAppName(card) {
         const codeEl = card.querySelector('.meta-code');
@@ -43,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function getCardCategory(card) {
         const el = card.querySelector('[data-category]');
-        return (el ? el.dataset.category : 'research-experiment').trim();
+        return (el ? el.dataset.category : '').trim();
     }
 
     function getCardStatus(card) {
@@ -63,6 +68,76 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function bindCategoryBadgeEvents() {
+        getCategoryBadges().forEach(function (badge) {
+            badge.addEventListener('click', function () {
+                activeCategory = badge.dataset.categoryFilter;
+                getCategoryBadges().forEach(function (item) {
+                    const isActive = item === badge;
+                    item.classList.toggle('active', isActive);
+                    item.setAttribute('aria-pressed', String(isActive));
+                });
+
+                filterExperiments();
+                updateActiveFilters();
+            });
+        });
+    }
+
+    function renderCategoryFilterBar(categories) {
+        const firstBadge = document.querySelector('.category-filter-badge');
+        const container = firstBadge ? firstBadge.parentElement : null;
+        if (!container || !Array.isArray(categories) || categories.length === 0) return;
+
+        const validSlugs = new Set(categories.map(function (c) { return c.slug; }));
+        if (activeCategory !== 'all' && !validSlugs.has(activeCategory)) {
+            activeCategory = 'all';
+        }
+
+        const allBtn =
+            '<button type="button" class="category-filter-badge' + (activeCategory === 'all' ? ' active' : '') + '"' +
+            ' data-category-filter="all" aria-pressed="' + String(activeCategory === 'all') + '">' +
+                '<span class="category-label">All</span>' +
+                '<span class="category-count-pill" data-category-count="all">0</span>' +
+            '</button>';
+
+        const catBtns = categories.map(function (cat) {
+            const isActive = activeCategory === cat.slug;
+            return (
+                '<button type="button" class="category-filter-badge' + (isActive ? ' active' : '') + '"' +
+                ' data-category-filter="' + escapeHtml(cat.slug) + '" aria-pressed="' + String(isActive) + '">' +
+                    '<span class="category-label">' + escapeHtml(cat.label) + '</span>' +
+                    '<span class="category-count-pill" data-category-count="' + escapeHtml(cat.slug) + '">0</span>' +
+                '</button>'
+            );
+        }).join('');
+
+        container.innerHTML = allBtn + catBtns;
+        bindCategoryBadgeEvents();
+    }
+
+    function renderCardCategory(card, categorySlug) {
+        const article = card.querySelector('.experiment-card');
+        if (article) {
+            article.setAttribute('data-card-category', categorySlug || '');
+        }
+        const pill = card.querySelector('.cat-pill');
+        if (!pill) return;
+
+        pill.setAttribute('data-category', categorySlug || '');
+        const info = categoryMap[categorySlug];
+        if (!categorySlug || !info) {
+            pill.innerHTML =
+                '<i class="fa-solid fa-folder"></i>' +
+                '<span>' + escapeHtml(categorySlug || 'Uncategorized') + '</span>';
+            return;
+        }
+        const iconClass = info.icon || 'fa-solid fa-folder';
+        pill.innerHTML =
+            '<i class="' + escapeHtml(iconClass) + '"></i>' +
+            '<span>' + escapeHtml(info.label) + '</span>';
     }
 
     function renderCardStatus(card, status) {
@@ -121,20 +196,33 @@ document.addEventListener('DOMContentLoaded', function () {
         body.innerHTML = '<ul class="patch-timeline">' + itemsHtml + '</ul>';
     }
 
-    function applyStatusData(data) {
+    function applyStatusData(data, categories) {
         statusMap = data || {};
+        if (Array.isArray(categories) && categories.length > 0) {
+            categoryList = categories;
+            categoryMap = {};
+            categories.forEach(function (c) {
+                categoryMap[c.slug] = c;
+            });
+            renderCategoryFilterBar(categoryList);
+        }
+
         cards.forEach(function (card) {
             const appName = getCardAppName(card);
             if (!appName || !Object.prototype.hasOwnProperty.call(statusMap, appName)) {
                 return;
             }
             const entry = statusMap[appName];
+            if (Object.prototype.hasOwnProperty.call(entry, 'category')) {
+                renderCardCategory(card, entry.category || '');
+            }
             renderCardStatus(card, entry.status || '');
             renderPatchModal(appName, entry.patches || []);
         });
 
         updateStatsAndCounts();
         filterExperiments();
+        updateActiveFilters();
     }
 
     function loadStatusesFromServer() {
@@ -145,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(function (payload) {
                 if (payload && payload.ok && payload.data) {
-                    applyStatusData(payload.data);
+                    applyStatusData(payload.data, payload.categories);
                 }
             })
             .catch(function () {
@@ -162,7 +250,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const category = getCardCategory(card);
             const status = getCardStatus(card);
 
-            counts[category] = (counts[category] || 0) + 1;
+            if (category) {
+                counts[category] = (counts[category] || 0) + 1;
+            }
 
             if (status.endsWith('-complete')) {
                 readyCount++;
@@ -264,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
         categoryFilter.value = 'all';
         activeCategory = 'all';
 
-        categoryBadges.forEach(function (badge) {
+        getCategoryBadges().forEach(function (badge) {
             const isActive = badge.dataset.categoryFilter === 'all';
             badge.classList.toggle('active', isActive);
             badge.setAttribute('aria-pressed', String(isActive));
@@ -275,19 +365,7 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput.focus();
     }
 
-    categoryBadges.forEach(function (badge) {
-        badge.addEventListener('click', function () {
-            activeCategory = badge.dataset.categoryFilter;
-            categoryBadges.forEach(function (item) {
-                const isActive = item === badge;
-                item.classList.toggle('active', isActive);
-                item.setAttribute('aria-pressed', String(isActive));
-            });
-
-            filterExperiments();
-            updateActiveFilters();
-        });
-    });
+    bindCategoryBadgeEvents();
 
     searchInput.addEventListener('input', function () {
         filterExperiments();
