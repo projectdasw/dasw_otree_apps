@@ -20,18 +20,18 @@ SESSION_CONFIGS = [
     #     num_demo_participants=1,
     # ),
 
-    # dict(
-    #     display_name='apps_donation_with_rank - Donation with rank',
-    #     name='apps_donation_with_rank',
-    #     app_sequence=['apps_donation_with_rank'],
-    #     num_demo_participants=1,
-    # ),
-    # dict(
-    #     display_name='apps_investment - Investment Apps',
-    #     name='apps_investment',
-    #     app_sequence=['apps_investment'],
-    #     num_demo_participants=1,
-    # ),
+    dict(
+        display_name='Donation with rank',
+        name='apps_donation_with_rank',
+        app_sequence=['apps_donation_with_rank'],
+        num_demo_participants=1,
+    ),
+    dict(
+        display_name='Investment Apps',
+        name='apps_investment',
+        app_sequence=['apps_investment'],
+        num_demo_participants=1,
+    ),
 
     # Real Effort Task
     # ------------------------------------------------------------
@@ -41,12 +41,12 @@ SESSION_CONFIGS = [
         app_sequence=['apps_algebraic'],
         num_demo_participants=1,
     ),
-    # dict(
-    #     display_name='real_effort_task_decoding - RET Decoding',
-    #     name='apps_decoding',
-    #     app_sequence=['apps_decoding'],
-    #     num_demo_participants=1,
-    # ),
+    dict(
+        display_name='RET Decoding',
+        name='apps_decoding',
+        app_sequence=['apps_decoding'],
+        num_demo_participants=1,
+    ),
     dict(
         display_name='RET Continuous Transcription',
         name='apps_transcription_continuous',
@@ -65,12 +65,12 @@ SESSION_CONFIGS = [
         app_sequence=['apps_transcription_exact'],
         num_demo_participants=1,
     ),
-    # dict(
-    #     display_name='real_effort_task_slot_machine - RET Slot Machine',
-    #     name='apps_slot_machine',
-    #     app_sequence=['apps_slot_machine'],
-    #     num_demo_participants=1,
-    # ),
+    dict(
+        display_name='RET Slot Machine',
+        name='apps_slot_machine',
+        app_sequence=['apps_slot_machine'],
+        num_demo_participants=1,
+    ),
     # ------------------------------------------------------------
 
     # Shopping Simulation
@@ -152,12 +152,12 @@ SESSION_CONFIGS = [
         app_sequence=['templates_style'],
         num_demo_participants=1,
     ),
-    # dict(
-    #     display_name='Maintenance Page',
-    #     name='maintenance_page',
-    #     app_sequence=['maintenance_page'],
-    #     num_demo_participants=1,
-    # ),
+    dict(
+        display_name='Maintenance Page',
+        name='maintenance_page',
+        app_sequence=['maintenance_page'],
+        num_demo_participants=1,
+    ),
     # ------------------------------------------------------------
 ]
 
